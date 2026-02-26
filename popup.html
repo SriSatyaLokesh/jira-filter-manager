@@ -8,6 +8,16 @@
 </head>
 <body>
   <div id="app">
+    <!-- Board Context Header (shown when on a board) -->
+    <div id="board-header" class="hidden">
+      <div class="board-info">
+        <span class="board-icon">📋</span>
+        <span class="board-workspace" id="board-workspace">...</span>
+        <span class="board-separator">/</span>
+        <span class="board-id" id="board-id">Board #...</span>
+      </div>
+    </div>
+    
     <!-- Loading State (shown on initial popup open) -->
     <div id="loading-state" class="state">
       <div class="state-content">

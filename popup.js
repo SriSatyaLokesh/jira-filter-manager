@@ -162,6 +162,12 @@ function showNonBoardState() {
   nonBoardState.classList.remove('hidden');
   emptyState.classList.add('hidden');
   filterList.classList.add('hidden');
+  
+  // Hide board header when not on board
+  const boardHeader = document.getElementById('board-header');
+  if (boardHeader) {
+    boardHeader.classList.add('hidden');
+  }
 }
 
 /**
@@ -175,6 +181,19 @@ function showEmptyState(boardContext) {
   emptyState.classList.remove('hidden');
   nonBoardState.classList.add('hidden');
   filterList.classList.add('hidden');
+  
+  // Show board context header
+  const boardHeader = document.getElementById('board-header');
+  const workspaceEl = document.getElementById('board-workspace');
+  const boardIdEl = document.getElementById('board-id');
+  
+  if (boardHeader && workspaceEl && boardIdEl) {
+    workspaceEl.textContent = boardContext.workspace;
+    boardIdEl.textContent = `Board #${boardContext.boardId}`;
+    boardHeader.classList.remove('hidden');
+  }
+  
+  console.log('[Popup] On board:', boardContext.boardId, 'in workspace:', boardContext.workspace);
   
   // Phase 1: Just show empty state
   // Phase 2+: Check if filters exist in storage for this boardId
