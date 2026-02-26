@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jira Filter Manager</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Loading State (shown on initial popup open) -->
+    <div id="loading-state" class="state">
+      <div class="state-content">
+        <div class="loading-spinner"></div>
+        <p class="state-message">Detecting board...</p>
+      </div>
+    </div>
+    
+    <!-- Non-Board State (not on a Jira board page) -->
+    <div id="non-board-state" class="state hidden">
+      <div class="state-content">
+        <p class="state-icon">📋</p>
+        <p class="state-message">Navigate to a Jira board to save filters</p>
+      </div>
+    </div>
+    
+    <!-- Empty State (on a Jira board, no filters saved yet) -->
+    <div id="empty-state" class="state hidden">
+      <div class="state-content">
+        <p class="state-icon">🔖</p>
+        <p class="state-message">No filters saved for this board</p>
+        <p class="state-hint">Apply filters to your board, then save here</p>
+      </div>
+    </div>
+    
+    <!-- 
+      Feature State (filters exist for this board)
+      Phase 2+: This will show the filter list interface
+      Phase 1: Not implemented yet
+    -->
+    <div id="filter-list" class="state hidden">
+      <!-- Phase 2: Filter list rendered here -->
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
