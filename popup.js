@@ -159,14 +159,24 @@ async function initPopup() {
  * Show non-board state (user is not on a Jira board)
  */
 function showNonBoardState() {
-  nonBoardState.classList.remove('hidden');
-  emptyState.classList.add('hidden');
-  filterList.classList.add('hidden');
-  
-  // Hide board header when not on board
-  const boardHeader = document.getElementById('board-header');
-  if (boardHeader) {
-    boardHeader.classList.add('hidden');
+  try {
+    // Verify elements exist before modifying
+    if (!nonBoardState || !emptyState || !filterList) {
+      console.error('[Popup] State elements not found in DOM');
+      return;
+    }
+    
+    nonBoardState.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+    filterList.classList.add('hidden');
+    
+    // Hide board header when not on board
+    const boardHeader = document.getElementById('board-header');
+    if (boardHeader) {
+      boardHeader.classList.add('hidden');
+    }
+  } catch (error) {
+    console.error('[Popup] Failed to show non-board state:', error);
   }
 }
 
@@ -178,27 +188,47 @@ function showNonBoardState() {
  * @param {string} boardContext.workspace - Workspace name (e.g., "acme")
  */
 function showEmptyState(boardContext) {
-  emptyState.classList.remove('hidden');
-  nonBoardState.classList.add('hidden');
-  filterList.classList.add('hidden');
-  
-  // Show board context header
-  const boardHeader = document.getElementById('board-header');
-  const workspaceEl = document.getElementById('board-workspace');
-  const boardIdEl = document.getElementById('board-id');
-  
-  if (boardHeader && workspaceEl && boardIdEl) {
-    workspaceEl.textContent = boardContext.workspace;
-    boardIdEl.textContent = `Board #${boardContext.boardId}`;
-    boardHeader.classList.remove('hidden');
+  try {
+    // Verify boardContext structure
+    if (!boardContext || !boardContext.boardId || !boardContext.workspace) {
+      console.error('[Popup] Invalid board context:', boardContext);
+      showNonBoardState();
+      return;
+    }
+    
+    // Verify elements exist
+    if (!emptyState || !nonBoardState || !filterList) {
+      console.error('[Popup] State elements not found in DOM');
+      return;
+    }
+    
+    emptyState.classList.remove('hidden');
+    nonBoardState.classList.add('hidden');
+    filterList.classList.add('hidden');
+    
+    // Show board context header
+    const boardHeader = document.getElementById('board-header');
+    const workspaceEl = document.getElementById('board-workspace');
+    const boardIdEl = document.getElementById('board-id');
+    
+    if (boardHeader && workspaceEl && boardIdEl) {
+      workspaceEl.textContent = boardContext.workspace;
+      boardIdEl.textContent = `Board #${boardContext.boardId}`;
+      boardHeader.classList.remove('hidden');
+    } else {
+      console.warn('[Popup] Board header elements not found');
+    }
+    
+    console.log('[Popup] On board:', boardContext.boardId, 'in workspace:', boardContext.workspace);
+    
+    // Phase 1: Just show empty state
+    // Phase 2+: Check if filters exist in storage for this boardId
+    //   - If filters exist: show filterList instead of emptyState
+    //   - If no filters: show emptyState (current behavior)
+  } catch (error) {
+    console.error('[Popup] Failed to show empty state:', error);
+    showNonBoardState();
   }
-  
-  console.log('[Popup] On board:', boardContext.boardId, 'in workspace:', boardContext.workspace);
-  
-  // Phase 1: Just show empty state
-  // Phase 2+: Check if filters exist in storage for this boardId
-  //   - If filters exist: show filterList instead of emptyState
-  //   - If no filters: show emptyState (current behavior)
 }
 
 // Initialize popup when DOM is ready
