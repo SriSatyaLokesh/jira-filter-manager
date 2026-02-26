@@ -183,7 +183,29 @@ Requirements mapped to phases by roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| *(Filled by roadmapper)* | | |
+| PERM-01 to PERM-04 | Phase 1: Foundation | Not Started |
+| CTX-01 to CTX-07 | Phase 2: Board Context | Not Started |
+| SAVE-01 to SAVE-12 | Phase 4: Save Filter | Not Started |
+| LIST-01 to LIST-07 | Phase 5: List & Delete | Not Started |
+| APPLY-01 to APPLY-07 | Phase 6: Apply Filter | Not Started |
+| DEL-01 to DEL-05 | Phase 5: List & Delete | Not Started |
+| STOR-01 to STOR-06 | Phase 3: Storage | Not Started |
+| MSG-01 to MSG-05 | Phase 2: Board Context | Not Started |
+| UI-01 to UI-08 | Phase 7: Polish | Not Started |
+| MAN-01 to MAN-09 | Phase 1: Foundation | Not Started |
+| ERR-01, ERR-02 | Phase 2: Board Context | Not Started |
+| ERR-03, ERR-04 | Phase 3: Storage | Not Started |
+| ERR-05 | Phase 6: Apply Filter | Not Started |
+| ERR-06 | Phase 4: Save Filter | Not Started |
+| ERR-07 | Phase 7: Polish | Not Started |
+| PERF-01 to PERF-05 | Phase 7: Polish | Not Started |
+| COMPAT-01 to COMPAT-05 | Phase 1: Foundation | Not Started |
+
+**Coverage Validation:**
+- Total v1 Requirements: 87
+- Requirements Mapped: 87
+- Unmapped: 0
+- Coverage: 100% ✅
 
 ---
 
