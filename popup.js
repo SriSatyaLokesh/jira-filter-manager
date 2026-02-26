@@ -9,6 +9,31 @@
  * - Show appropriate state (loading → non-board OR empty)
  * - Phase 1: Show empty state only (no filter list yet)
  * - Phase 2+: Check storage for filters, show list if exists
+ * 
+ * MESSAGE PROTOCOL:
+ * 
+ * Popup → Content Script:
+ * {
+ *   type: 'GET_BOARD_CONTEXT'
+ * }
+ * 
+ * Content Script → Popup:
+ * {
+ *   type: 'BOARD_CONTEXT',
+ *   payload: {
+ *     boardId: string,      // e.g., "42"
+ *     baseUrl: string,      // e.g., "https://acme.atlassian.net/.../boards/42"
+ *     queryParams: string,  // e.g., "sprint=123&assignee=abc" (raw, verbatim)
+ *     workspace: string     // e.g., "acme"
+ *   } | null  // null if not on a board page
+ * }
+ * 
+ * Error Handling:
+ * - Timeout: 1000ms (show non-board state)
+ * - No response: Content script not injected (show non-board state)
+ * - Invalid response: Malformed payload (show non-board state)
+ * 
+ * All failures degrade gracefully to non-board state.
  */
 
 // State Elements
@@ -18,40 +43,113 @@ const emptyState = document.getElementById('empty-state');
 const filterList = document.getElementById('filter-list');
 
 /**
+ * Send message to content script with timeout protection
+ * 
+ * @param {number} tabId - Active tab ID
+ * @param {number} timeoutMs - Timeout in milliseconds (default: 1000ms)
+ * @returns {Promise<Object>} Response from content script
+ * @throws {Error} If timeout occurs or message send fails
+ */
+async function getBoardContextWithTimeout(tabId, timeoutMs = 1000) {
+  return Promise.race([
+    // Actual message send
+    chrome.tabs.sendMessage(tabId, { type: 'GET_BOARD_CONTEXT' }),
+    
+    // Timeout promise
+    new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Content script timeout')), timeoutMs)
+    ),
+  ]);
+}
+
+/**
+ * Validate board context response structure
+ * 
+ * @param {Object} response - Response from content script
+ * @returns {boolean} true if response is valid
+ */
+function isValidBoardContextResponse(response) {
+  // Must have type field
+  if (!response || response.type !== 'BOARD_CONTEXT') {
+    return false;
+  }
+  
+  // Payload can be null (valid case: not on board)
+  // If payload exists, validate structure
+  if (response.payload !== null) {
+    const required = ['boardId', 'baseUrl', 'queryParams', 'workspace'];
+    const hasAllFields = required.every(field => field in response.payload);
+    
+    if (!hasAllFields) {
+      console.error('[Popup] Invalid payload structure:', response.payload);
+      return false;
+    }
+  }
+  
+  return true;
+}
+
+/**
  * Initialize popup - Called when popup opens
  * Detects board context and shows appropriate state
  */
 async function initPopup() {
   try {
-    // Query the active tab
+    // Step 1: Get active tab
     const [tab] = await chrome.tabs.query({ 
       active: true, 
       currentWindow: true 
     });
     
-    // Request board context from content script
-    const response = await chrome.tabs.sendMessage(tab.id, { 
-      type: 'GET_BOARD_CONTEXT' 
-    });
-    
-    // Hide loading state
-    loadingState.classList.add('hidden');
-    
-    // Check if we got a board context response
-    if (!response?.payload) {
-      // Not on a Jira board page (or content script not injected)
+    if (!tab?.id) {
+      console.warn('[Popup] No active tab found');
+      loadingState.classList.add('hidden');
       showNonBoardState();
       return;
     }
     
-    // On a Jira board - show empty state
-    // Phase 2+: Check storage for filters here
-    // For now: Always show empty state (no filters implemented yet)
-    showEmptyState(response.payload);
+    // Step 2: Send message with timeout
+    try {
+      const response = await getBoardContextWithTimeout(tab.id);
+      
+      // Step 3: Validate response structure
+      if (!isValidBoardContextResponse(response)) {
+        console.warn('[Popup] Invalid response from content script:', response);
+        loadingState.classList.add('hidden');
+        showNonBoardState();
+        return;
+      }
+      
+      // Step 4: Process valid response
+      loadingState.classList.add('hidden');
+      
+      if (!response.payload) {
+        // Valid response, but not on a board page
+        console.log('[Popup] Not on a Jira board page');
+        showNonBoardState();
+        return;
+      }
+      
+      // Success: On a Jira board
+      console.log('[Popup] Board detected:', response.payload.boardId, 'in workspace:', response.payload.workspace);
+      showEmptyState(response.payload);
+      
+    } catch (messageError) {
+      // Content script not responding or timeout
+      loadingState.classList.add('hidden');
+      
+      if (messageError.message === 'Content script timeout') {
+        console.log('[Popup] Content script timeout - likely not on Jira page');
+      } else {
+        console.warn('[Popup] Message passing failed:', messageError.message);
+      }
+      
+      showNonBoardState();
+    }
     
   } catch (error) {
-    // Content script not responding (non-Jira page or injection failed)
-    console.error('[Popup] Board detection failed:', error);
+    // Unexpected error (tab query, etc.)
+    console.error('[Popup] Initialization failed:', error);
     loadingState.classList.add('hidden');
     showNonBoardState();
   }
@@ -82,8 +180,6 @@ function showEmptyState(boardContext) {
   // Phase 2+: Check if filters exist in storage for this boardId
   //   - If filters exist: show filterList instead of emptyState
   //   - If no filters: show emptyState (current behavior)
-  
-  console.log('[Popup] On board:', boardContext.boardId, 'in workspace:', boardContext.workspace);
 }
 
 // Initialize popup when DOM is ready
