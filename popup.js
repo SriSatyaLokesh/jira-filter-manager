@@ -36,6 +36,9 @@
  * All failures degrade gracefully to non-board state.
  */
 
+// Performance measurement (UI-01 target: < 200ms)
+const perfStart = performance.now();
+
 // State Elements
 const loadingState = document.getElementById('loading-state');
 const nonBoardState = document.getElementById('non-board-state');
@@ -105,6 +108,7 @@ async function initPopup() {
       console.warn('[Popup] No active tab found');
       loadingState.classList.add('hidden');
       showNonBoardState();
+      logPerformance();
       return;
     }
     
@@ -117,6 +121,7 @@ async function initPopup() {
         console.warn('[Popup] Invalid response from content script:', response);
         loadingState.classList.add('hidden');
         showNonBoardState();
+        logPerformance();
         return;
       }
       
@@ -127,12 +132,14 @@ async function initPopup() {
         // Valid response, but not on a board page
         console.log('[Popup] Not on a Jira board page');
         showNonBoardState();
+        logPerformance();
         return;
       }
       
       // Success: On a Jira board
       console.log('[Popup] Board detected:', response.payload.boardId, 'in workspace:', response.payload.workspace);
       showEmptyState(response.payload);
+      logPerformance();
       
     } catch (messageError) {
       // Content script not responding or timeout
@@ -145,6 +152,7 @@ async function initPopup() {
       }
       
       showNonBoardState();
+      logPerformance();
     }
     
   } catch (error) {
@@ -152,6 +160,21 @@ async function initPopup() {
     console.error('[Popup] Initialization failed:', error);
     loadingState.classList.add('hidden');
     showNonBoardState();
+    logPerformance();
+  }
+}
+
+/**
+ * Log performance metrics (UI-01 target: < 200ms)
+ */
+function logPerformance() {
+  const perfEnd = performance.now();
+  const renderTime = perfEnd - perfStart;
+  
+  console.log(`[Popup] Render time: ${renderTime.toFixed(2)}ms`);
+  
+  if (renderTime > 200) {
+    console.warn(`[Popup] ⚠️  Render time exceeds 200ms target (${renderTime.toFixed(2)}ms)`);
   }
 }
 
