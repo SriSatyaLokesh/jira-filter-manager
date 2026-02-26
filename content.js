@@ -107,8 +107,12 @@ function extractBoardContext(href) {
     };
   } catch (error) {
     // URL parsing can fail if href is malformed (extremely rare in practice)
-    // Log error with context for debugging, then return null gracefully
-    console.error('[Jira-Filter-Manager] Failed to parse URL:', error, 'href:', href);
+    // Log detailed error context for debugging
+    console.error('[Content Script] URL parsing failed:', {
+      error: error.message,
+      href: href,
+      hostname: window.location.hostname,
+    });
     return null;
   }
 }
