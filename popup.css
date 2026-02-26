@@ -1,10 +1,58 @@
 /**
- * Popup Styles - Phase 1 Foundation
+ * Popup Styles - Phase 1 Foundation + Phase 2 Enhancements
  * Refined minimal aesthetic with warm indigo palette
  * 320px width, polished micro-interactions, CSP-compliant
  */
 
 /* CSS Variables for Theming */
+/**
+ * Color Palette - Warm Indigo Theme
+ * 
+ * Design System Variables:
+ * 
+ * Background & Surface Colors:
+ * - --bg-primary: Main app background (off-white) - used for body
+ * - --bg-surface: Card/container background (pure white)
+ * - --surface-secondary: Secondary surface (light purple-gray) - used for headers, hints
+ * 
+ * Text Colors:
+ * - --text-primary: Primary text (near-black) - used for headings, emphasis
+ * - --text-secondary: Secondary text (slate gray) - used for body text, descriptions
+ * - --text-hint: Tertiary text (lighter gray) - used for hints, placeholder text
+ * 
+ * Accent Colors:
+ * - --accent-primary: Primary brand color (warm indigo) - interactive elements, links
+ * - --accent-light: Lighter indigo - hover states
+ * - --accent-subtle: Very light indigo - backgrounds, borders
+ * 
+ * Borders & Shadows:
+ * - --border-color: Standard border color (light gray)
+ * - --shadow-sm: Small shadow - subtle elevation
+ * - --shadow-md: Medium shadow - card elevation
+ * 
+ * Typography:
+ * - --font-display: System font stack for headings
+ * - --font-body: System font stack for body text
+ * - --font-weight-medium: 500 weight
+ * - --font-weight-semibold: 600 weight
+ * - --letter-spacing-tight: Tight spacing for headings
+ * - --letter-spacing-normal: Normal spacing for body
+ * - --letter-spacing-wide: Wide spacing for labels/hints
+ * 
+ * Animation:
+ * - --ease-smooth: Smooth cubic-bezier for transitions
+ * - --ease-bounce: Bouncy cubic-bezier for playful animations
+ * - --duration-fast: 150ms for instant feedback
+ * - --duration-normal: 250ms for standard transitions
+ * - --duration-slow: 350ms for dramatic entrances
+ * 
+ * Usage Guidelines:
+ * - All colors MUST use CSS variables (no hardcoded hex values)
+ * - Maintains consistency across all UI states
+ * - Enables future theme switching (dark mode in Phase 7)
+ * - Variables support automatic accessibility adjustments
+ */
+
 :root {
   /* Color Palette - Warm Indigo & Soft Neutrals */
   --bg-primary: #fafbfc;
