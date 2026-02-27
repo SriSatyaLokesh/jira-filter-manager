@@ -828,41 +828,6 @@ async function checkStorageQuota() {
     return { allowed: true, usedMB: 0, percentUsed: 0 }; // Fail open
   }
 }
- * // Check current quota status
- * const quota = await checkStorageQuota();
- * console.log(quota);
- * // { usedMB: 0.42, quotaMB: 5, percentage: 8.4, nearLimit: false }
- * 
- * @example
- * // Quota check before save operation
- * const quota = await checkStorageQuota();
- * if (quota.percentage >= 95) {
- *   throw new Error('Storage quota exceeded');
- * }
- */
-async function checkStorageQuota() {
-  try {
-    const bytes = await chrome.storage.local.getBytesInUse(null);
-    const usedMB = bytes / (1024 * 1024);
-    const quotaMB = 5; // chrome.storage.local quota
-    const percentage = (usedMB / quotaMB) * 100;
-    const nearLimit = percentage >= 80;
-    
-    if (nearLimit) {
-      console.warn('[StorageService] Storage quota warning:', {
-        usedMB: usedMB.toFixed(2),
-        quotaMB,
-        percentage: percentage.toFixed(1) + '%',
-        message: 'Consider deleting old filters to free space'
-      });
-    }
-    
-    return { usedMB, quotaMB, percentage, nearLimit };
-  } catch (error) {
-    console.error('[StorageService] checkStorageQuota failed:', error.message);
-    return { usedMB: 0, quotaMB: 5, percentage: 0, nearLimit: false };
-  }
-}
 
 /**
  * Send message to content script with timeout protection
@@ -879,9 +844,10 @@ async function getBoardContextWithTimeout(tabId, timeoutMs = 1000) {
       try {
         return await chrome.tabs.sendMessage(tabId, { type: 'GET_BOARD_CONTEXT' });
       } catch (error) {
-        console.error('[Popup] chrome.tabs.sendMessage failed:', error.message);
+        console.error('🔖 [JFM] [Popup] chrome.tabs.sendMessage failed:', error.message);
         // Content script not injected or tab closed
-        throw new Error(`Message send failed: ${error.message}`);\n      }
+        throw new Error(`Message send failed: ${error.message}`);
+      }
     })(),
     
     // Timeout promise
@@ -2199,5 +2165,50 @@ function setInitialFocus() {
 // Initialize popup when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
   try {
-    console.log('🔖 [JFM] [Popup] DOMContentLoaded - starting initialization');\n    \n    // Verify critical DOM elements exist
-    const requiredElements = [\n      'loading-state', 'non-board-state', 'empty-state', \n      'error-state', 'filter-list', 'filter-list-items',\n      'filter-name-input', 'save-filter-btn', 'emoji-picker'\n    ];\n    \n    const missingElements = requiredElements.filter(id => !document.getElementById(id));\n    \n    if (missingElements.length > 0) {\n      console.error('🔖 [JFM] [Popup] Missing DOM elements:', missingElements);\n      const errorState = document.getElementById('error-state');\n      const errorMessage = document.getElementById('error-message');\n      if (errorState && errorMessage) {\n        errorMessage.textContent = 'Extension UI failed to load. Please reload.';\n        errorState.classList.remove('hidden');\n      }\n      return;\n    }\n    \n    // Setup input validation (Plan 04-03)\n    setupInputValidation();\n    \n    // Setup emoji picker interactions (Plan 04-01)\n    setupEmojiPicker();\n    \n    // Setup save button event listener (Plan 04-02)\n    setupSaveButton();\n    \n    // Setup keyboard shortcuts (Plan 07-01 Task 3)\n    setupKeyboardShortcuts();\n    \n    // Initialize popup (board detection)\n    initPopup();\n  } catch (error) {\n    console.error('[Popup] DOMContentLoaded failed:', error);\n    const errorState = document.getElementById('error-state');\n    const errorMessage = document.getElementById('error-message');\n    if (errorState && errorMessage) {\n      errorMessage.textContent = 'Extension initialization failed. Please reload.';\n      errorState.classList.remove('hidden');\n      document.getElementById('loading-state')?.classList.add('hidden');\n    }\n  }\n});
+    console.log('🔖 [JFM] [Popup] DOMContentLoaded - starting initialization');
+    
+    // Verify critical DOM elements exist
+    const requiredElements = [
+      'loading-state', 'non-board-state', 'empty-state', 
+      'error-state', 'filter-list', 'filter-list-items',
+      'filter-name-input', 'save-filter-btn', 'emoji-picker'
+    ];
+    
+    const missingElements = requiredElements.filter(id => !document.getElementById(id));
+    
+    if (missingElements.length > 0) {
+      console.error('🔖 [JFM] [Popup] Missing DOM elements:', missingElements);
+      const errorState = document.getElementById('error-state');
+      const errorMessage = document.getElementById('error-message');
+      if (errorState && errorMessage) {
+        errorMessage.textContent = 'Extension UI failed to load. Please reload.';
+        errorState.classList.remove('hidden');
+      }
+      return;
+    }
+    
+    // Setup input validation (Plan 04-03)
+    setupInputValidation();
+    
+    // Setup emoji picker interactions (Plan 04-01)
+    setupEmojiPicker();
+    
+    // Setup save button event listener (Plan 04-02)
+    setupSaveButton();
+    
+    // Setup keyboard shortcuts (Plan 07-01 Task 3)
+    setupKeyboardShortcuts();
+    
+    // Initialize popup (board detection)
+    initPopup();
+  } catch (error) {
+    console.error('🔖 [JFM] [Popup] DOMContentLoaded failed:', error);
+    const errorState = document.getElementById('error-state');
+    const errorMessage = document.getElementById('error-message');
+    if (errorState && errorMessage) {
+      errorMessage.textContent = 'Extension initialization failed. Please reload.';
+      errorState.classList.remove('hidden');
+      document.getElementById('loading-state')?.classList.add('hidden');
+    }
+  }
+});
