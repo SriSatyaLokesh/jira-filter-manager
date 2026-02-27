@@ -408,6 +408,8 @@ const StorageService = {
     // Test: Generated UUID is unique (no collisions across 1000+ filters)
     // Test: Empty queryParams → stored as empty string (valid)
     
+    const startTime = performance.now();
+    
     try {
       // Check quota before save
       const quota = await checkStorageQuota();
@@ -436,10 +438,28 @@ const StorageService = {
       ];
       
       await chrome.storage.local.set({ filters });
+      
+      const duration = performance.now() - startTime;
+      if (duration > 100) {
+        console.warn('[StorageService] saveFilter slow:', {
+          duration: duration.toFixed(2) + 'ms',
+          boardId,
+          filterCount: filters[boardId].length
+        });
+      }
+      
+      console.log('[StorageService] saveFilter completed:', {
+        duration: duration.toFixed(2) + 'ms',
+        boardId,
+        filterId: newFilter.id
+      });
+      
     } catch (error) {
+      const duration = performance.now() - startTime;
       console.error('[StorageService] saveFilter failed:', {
         boardId,
         filterName: filter.name,
+        duration: duration.toFixed(2) + 'ms',
         error: error.message,
         stack: error.stack
       });
