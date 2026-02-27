@@ -890,6 +890,65 @@ function renderFilterList(filters) {
 }
 
 /**
+ * Update scroll shadow classes based on scroll position (Plan 05-03).
+ * Shows top shadow when scrolled down, bottom shadow when more content below.
+ * 
+ * @param {HTMLElement} container - Filter list items container
+ */
+function updateScrollShadows(container) {
+  if (!container) return;
+  
+  const { scrollTop, scrollHeight, clientHeight } = container;
+  const isScrollable = scrollHeight > clientHeight;
+  
+  if (!isScrollable) {
+    // Not scrollable: remove both shadows
+    container.classList.remove('has-scroll-top', 'has-scroll-bottom');
+    return;
+  }
+  
+  // Scrolled from top (show top shadow)
+  if (scrollTop > 10) {
+    container.classList.add('has-scroll-top');
+  } else {
+    container.classList.remove('has-scroll-top');
+  }
+  
+  // More content below (show bottom shadow)
+  const scrolledToBottom = scrollTop + clientHeight >= scrollHeight - 10;
+  if (scrolledToBottom) {
+    container.classList.remove('has-scroll-bottom');
+  } else {
+    container.classList.add('has-scroll-bottom');
+  }
+}
+
+/**
+ * Setup scroll shadow observer for filter list (Plan 05-03).
+ * Attaches scroll event listener and initializes shadow state.
+ */
+function setupScrollObserver() {
+  const container = document.getElementById('filter-list-items');
+  if (!container) return;
+  
+  // Initial check
+  updateScrollShadows(container);
+  
+  // Update on scroll
+  container.addEventListener('scroll', () => {
+    updateScrollShadows(container);
+  });
+  
+  // Update on resize (handles delete animations, window resize) - Task 5
+  const resizeObserver = new ResizeObserver(() => {
+    updateScrollShadows(container);
+  });
+  resizeObserver.observe(container);
+  
+  console.log('[Popup] Scroll observer attached');
+}
+
+/**
  * Initialize popup - Called when popup opens
  * Detects board context and shows appropriate state
  */
@@ -1585,6 +1644,9 @@ async function showFilterList(boardContext) {
     }
     
     console.log('[Popup] Filter list shown with', filters.length, 'filter(s)');
+    
+    // Setup scroll shadows (Plan 05-03 Task 4)
+    setupScrollObserver();
     
   } catch (error) {
     console.error('[Popup] Failed to show filter list:', error);

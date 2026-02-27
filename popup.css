@@ -601,6 +601,75 @@ body {
   flex-direction: column;
   gap: 8px;
   padding: 12px 16px;
+  max-height: 400px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  
+  /* Smooth scrolling */
+  scroll-behavior: smooth;
+  
+  /* Custom scrollbar styling (WebKit browsers) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-secondary) transparent;
+}
+
+.filter-list-items::-webkit-scrollbar {
+  width: 8px;
+}
+
+.filter-list-items::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.filter-list-items::-webkit-scrollbar-thumb {
+  background: var(--border-secondary);
+  border-radius: 4px;
+}
+
+.filter-list-items::-webkit-scrollbar-thumb:hover {
+  background: var(--border-primary);
+}
+
+/* Scroll shadow indicators (Plan 05-03) */
+.filter-list-items::before,
+.filter-list-items::after {
+  content: '';
+  position: sticky;
+  left: 0;
+  right: 0;
+  height: 16px;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.filter-list-items::before {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--surface-primary) 0%,
+    transparent 100%
+  );
+}
+
+.filter-list-items::after {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    var(--surface-primary) 0%,
+    transparent 100%
+  );
+}
+
+/* Show shadows when scrollable */
+.filter-list-items.has-scroll-top::before {
+  opacity: 1;
+}
+
+.filter-list-items.has-scroll-bottom::after {
+  opacity: 1;
 }
 
 .filter-card {
