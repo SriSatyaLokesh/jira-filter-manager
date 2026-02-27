@@ -448,6 +448,49 @@ const StorageService = {
 };
 
 /**
+ * Check chrome.storage.local quota usage.
+ * Warns in console if usage exceeds 80% of 5MB limit.
+ * 
+ * @returns {Promise<Object>} { usedMB, quotaMB, percentage, nearLimit }
+ * 
+ * @example
+ * // Check current quota status
+ * const quota = await checkStorageQuota();
+ * console.log(quota);
+ * // { usedMB: 0.42, quotaMB: 5, percentage: 8.4, nearLimit: false }
+ * 
+ * @example
+ * // Quota check before save operation
+ * const quota = await checkStorageQuota();
+ * if (quota.percentage >= 95) {
+ *   throw new Error('Storage quota exceeded');
+ * }
+ */
+async function checkStorageQuota() {
+  try {
+    const bytes = await chrome.storage.local.getBytesInUse(null);
+    const usedMB = bytes / (1024 * 1024);
+    const quotaMB = 5; // chrome.storage.local quota
+    const percentage = (usedMB / quotaMB) * 100;
+    const nearLimit = percentage >= 80;
+    
+    if (nearLimit) {
+      console.warn('[StorageService] Storage quota warning:', {
+        usedMB: usedMB.toFixed(2),
+        quotaMB,
+        percentage: percentage.toFixed(1) + '%',
+        message: 'Consider deleting old filters to free space'
+      });
+    }
+    
+    return { usedMB, quotaMB, percentage, nearLimit };
+  } catch (error) {
+    console.error('[StorageService] checkStorageQuota failed:', error.message);
+    return { usedMB: 0, quotaMB: 5, percentage: 0, nearLimit: false };
+  }
+}
+
+/**
  * Send message to content script with timeout protection
  * 
  * @param {number} tabId - Active tab ID
