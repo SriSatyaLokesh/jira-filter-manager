@@ -315,6 +315,17 @@ const StorageService = {
     // Test: Empty queryParams → stored as empty string (valid)
     
     try {
+      // Check quota before save
+      const quota = await checkStorageQuota();
+      
+      if (quota.percentage >= 95) {
+        throw new Error('Storage quota exceeded. Delete old filters to free space.');
+      }
+      
+      if (quota.nearLimit) {
+        console.warn('[StorageService] Storage at', quota.percentage.toFixed(1) + '% capacity');
+      }
+      
       const data = await chrome.storage.local.get('filters');
       const filters = data.filters ?? {};
       
