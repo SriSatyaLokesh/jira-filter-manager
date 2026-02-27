@@ -265,8 +265,17 @@ const StorageService = {
     // Test: getFilters('42') with 3 filters → [filter1, filter2, filter3]
     // Test: getFilters('99') when only '42' has filters → []
     
-    const data = await chrome.storage.local.get('filters');
-    return data.filters?.[boardId] ?? [];
+    try {
+      const data = await chrome.storage.local.get('filters');
+      return data.filters?.[boardId] ?? [];
+    } catch (error) {
+      console.error('[StorageService] getFilters failed:', {
+        boardId,
+        error: error.message,
+        stack: error.stack
+      });
+      return []; // Safe default: empty array
+    }
   },
 
   /**
@@ -305,22 +314,32 @@ const StorageService = {
     // Test: Generated UUID is unique (no collisions across 1000+ filters)
     // Test: Empty queryParams → stored as empty string (valid)
     
-    const data = await chrome.storage.local.get('filters');
-    const filters = data.filters ?? {};
-    
-    const newFilter = {
-      ...filter,
-      id: crypto.randomUUID(),
-      createdAt: Date.now(),
-      lastUsedAt: null,
-    };
-    
-    filters[boardId] = [
-      newFilter,
-      ...(filters[boardId] ?? []),
-    ];
-    
-    await chrome.storage.local.set({ filters });
+    try {
+      const data = await chrome.storage.local.get('filters');
+      const filters = data.filters ?? {};
+      
+      const newFilter = {
+        ...filter,
+        id: crypto.randomUUID(),
+        createdAt: Date.now(),
+        lastUsedAt: null,
+      };
+      
+      filters[boardId] = [
+        newFilter,
+        ...(filters[boardId] ?? []),
+      ];
+      
+      await chrome.storage.local.set({ filters });
+    } catch (error) {
+      console.error('[StorageService] saveFilter failed:', {
+        boardId,
+        filterName: filter.name,
+        error: error.message,
+        stack: error.stack
+      });
+      throw error; // Rethrow: Save failures should bubble to UI
+    }
   },
 
   /**
@@ -353,14 +372,24 @@ const StorageService = {
     // Test: Delete non-existent filterId → array unchanged (no error)
     // Test: Multiple deletes of same ID → idempotent (no error)
     
-    const data = await chrome.storage.local.get('filters');
-    const filters = data.filters ?? {};
-    
-    if (!filters[boardId]) return; // No filters for this board (no-op)
-    
-    filters[boardId] = filters[boardId].filter(f => f.id !== filterId);
-    
-    await chrome.storage.local.set({ filters });
+    try {
+      const data = await chrome.storage.local.get('filters');
+      const filters = data.filters ?? {};
+      
+      if (!filters[boardId]) return; // No filters for this board (no-op)
+      
+      filters[boardId] = filters[boardId].filter(f => f.id !== filterId);
+      
+      await chrome.storage.local.set({ filters });
+    } catch (error) {
+      console.error('[StorageService] deleteFilter failed:', {
+        boardId,
+        filterId,
+        error: error.message,
+        stack: error.stack
+      });
+      throw error; // Rethrow: Delete failures should bubble to UI
+    }
   },
 
   /**
@@ -397,13 +426,23 @@ const StorageService = {
     // Test: Mark filter on non-existent board → no-op (no error)
     // Test: Fire-and-forget usage → doesn't block popup close
     
-    const data = await chrome.storage.local.get('filters');
-    const filters = data.filters ?? {};
-    
-    const filter = filters[boardId]?.find(f => f.id === filterId);
-    if (filter) {
-      filter.lastUsedAt = Date.now();
-      await chrome.storage.local.set({ filters });
+    try {
+      const data = await chrome.storage.local.get('filters');
+      const filters = data.filters ?? {};
+      
+      const filter = filters[boardId]?.find(f => f.id === filterId);
+      if (filter) {
+        filter.lastUsedAt = Date.now();
+        await chrome.storage.local.set({ filters });
+      }
+    } catch (error) {
+      console.error('[StorageService] markUsed failed:', {
+        boardId,
+        filterId,
+        error: error.message,
+        stack: error.stack
+      });
+      throw error; // Rethrow: Mark used failures should bubble to UI
     }
   },
 };
