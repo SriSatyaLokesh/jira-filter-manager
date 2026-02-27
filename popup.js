@@ -322,6 +322,46 @@ const StorageService = {
     
     await chrome.storage.local.set({ filters });
   },
+
+  /**
+   * Delete a filter by ID.
+   * Idempotent operation - no error if filter doesn't exist.
+   * 
+   * @param {string} boardId - Jira board ID (e.g., "42")
+   * @param {string} filterId - Filter UUID to delete
+   * @returns {Promise<void>}
+   * 
+   * @example
+   * // Delete a filter
+   * const filters = await StorageService.getFilters('42');
+   * const filterId = filters[0].id;
+   * await StorageService.deleteFilter('42', filterId);
+   * 
+   * @example
+   * // Verify deleted
+   * const remaining = await StorageService.getFilters('42');
+   * console.log(remaining.length); // One less than before
+   * 
+   * @example
+   * // Safe to call multiple times (idempotent)
+   * await StorageService.deleteFilter('42', 'nonexistent-id'); // No error
+   */
+  async deleteFilter(boardId, filterId) {
+    // Test: Delete filter from board with 3 filters → 2 remain
+    // Test: Delete last filter from board → empty array [] remains
+    // Test: Delete from non-existent board → no-op (early return)
+    // Test: Delete non-existent filterId → array unchanged (no error)
+    // Test: Multiple deletes of same ID → idempotent (no error)
+    
+    const data = await chrome.storage.local.get('filters');
+    const filters = data.filters ?? {};
+    
+    if (!filters[boardId]) return; // No filters for this board (no-op)
+    
+    filters[boardId] = filters[boardId].filter(f => f.id !== filterId);
+    
+    await chrome.storage.local.set({ filters });
+  },
 };
 
 /**
