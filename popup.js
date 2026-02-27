@@ -295,6 +295,39 @@ const filterList = document.getElementById('filter-list');
  * - All methods use async/await (no Promise.then chains)
  * - Graceful degradation: Missing data returns empty arrays, not errors
  * 
+ * ERROR HANDLING STRATEGY (Plan 03-02):
+ * 
+ * All StorageService methods wrapped in try-catch blocks.
+ * 
+ * Read Operations (getFilters):
+ * - Return safe default (empty array []) on error
+ * - Log error to console for debugging
+ * - Never throw (prevents popup crash)
+ * 
+ * Write Operations (saveFilter, deleteFilter, markUsed):
+ * - Rethrow error after logging
+ * - Caller shows user-facing error message
+ * - User notified of failure (actionable feedback)
+ * 
+ * Storage Quota:
+ * - Checked before save operations
+ * - Warning at 80% (4MB of 5MB)
+ * - Hard limit at 95% (blocks save)
+ * - Uses checkStorageQuota() function
+ * 
+ * Error Scenarios:
+ * 1. Storage unavailable (private mode) → STORAGE_UNAVAILABLE
+ * 2. Quota exceeded (>= 95%) → QUOTA_EXCEEDED
+ * 3. Save operation fails → SAVE_FAILED
+ * 4. Delete operation fails → DELETE_FAILED
+ * 5. Load operation fails → LOAD_FAILED
+ * 6. Corrupted data structure → CORRUPTED_DATA
+ * 
+ * All errors logged with structured format:
+ * [StorageService] <method> failed: { context, error, stack }
+ * 
+ * @see ERROR_MESSAGES for user-facing error text
+ * 
  * Performance:
  * - chrome.storage.local is fast for small data (< 30ms typical)
  * - All operations are async (non-blocking UI)
