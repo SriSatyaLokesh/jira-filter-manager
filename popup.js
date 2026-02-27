@@ -268,6 +268,60 @@ const StorageService = {
     const data = await chrome.storage.local.get('filters');
     return data.filters?.[boardId] ?? [];
   },
+
+  /**
+   * Save a new filter for a board.
+   * Generates UUID and timestamps automatically.
+   * Prepends to array (most recent first).
+   * 
+   * @param {string} boardId - Jira board ID (e.g., "42")
+   * @param {Object} filter - Filter data to save
+   * @param {string} filter.name - User-defined filter name (max 40 chars)
+   * @param {string} filter.icon - Single emoji character (e.g., "🚀")
+   * @param {string} filter.queryParams - Raw URL query string (no leading '?')
+   * @param {string} filter.baseUrl - Board base URL (origin + pathname)
+   * @returns {Promise<void>}
+   * 
+   * @example
+   * // Save new filter
+   * await StorageService.saveFilter('42', {
+   *   name: 'My Sprint',
+   *   icon: '🚀',
+   *   queryParams: 'sprint=456&assignee=currentUser()',
+   *   baseUrl: 'https://acme.atlassian.net/.../boards/42'
+   * });
+   * 
+   * @example
+   * // Verify saved (check that UUID and timestamps were added)
+   * const filters = await StorageService.getFilters('42');
+   * console.log(filters[0].id); // "01929abc-def0-..."
+   * console.log(filters[0].createdAt); // 1709000000000
+   * console.log(filters[0].lastUsedAt); // null
+   */
+  async saveFilter(boardId, filter) {
+    // Test: Save first filter to board '42' → creates filters['42'] array
+    // Test: Save second filter to board '42' → prepends to existing array
+    // Test: Save filter with special chars in name → stored verbatim
+    // Test: Generated UUID is unique (no collisions across 1000+ filters)
+    // Test: Empty queryParams → stored as empty string (valid)
+    
+    const data = await chrome.storage.local.get('filters');
+    const filters = data.filters ?? {};
+    
+    const newFilter = {
+      ...filter,
+      id: crypto.randomUUID(),
+      createdAt: Date.now(),
+      lastUsedAt: null,
+    };
+    
+    filters[boardId] = [
+      newFilter,
+      ...(filters[boardId] ?? []),
+    ];
+    
+    await chrome.storage.local.set({ filters });
+  },
 };
 
 /**
