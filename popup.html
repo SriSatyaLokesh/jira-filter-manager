@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
+  <!-- Skip to main content for screen readers (Plan 07-01) -->
+  <a href="#filter-list" class="skip-link">Skip to filters</a>
+  
   <div id="app">
     <!-- Board Context Header (shown when on a board) -->
     <div id="board-header" class="hidden">
@@ -28,6 +31,7 @@
           maxlength="40"
           autocomplete="off"
           aria-label="Filter name"
+          tabindex="1"
         />
         <div class="input-feedback">
           <span id="char-counter" class="char-counter">0/40</span>
@@ -37,26 +41,26 @@
       <div class="form-row emoji-row">
         <label class="emoji-label" for="emoji-picker">Icon</label>
         <div id="emoji-picker" class="emoji-picker" role="radiogroup" aria-label="Select filter icon">
-          <button type="button" class="emoji-btn selected" data-emoji="🔖" aria-label="Bookmark" role="radio" aria-checked="true">🔖</button>
-          <button type="button" class="emoji-btn" data-emoji="🚀" aria-label="Rocket" role="radio" aria-checked="false">🚀</button>
-          <button type="button" class="emoji-btn" data-emoji="🎯" aria-label="Target" role="radio" aria-checked="false">🎯</button>
-          <button type="button" class="emoji-btn" data-emoji="⭐" aria-label="Star" role="radio" aria-checked="false">⭐</button>
-          <button type="button" class="emoji-btn" data-emoji="📌" aria-label="Pin" role="radio" aria-checked="false">📌</button>
-          <button type="button" class="emoji-btn" data-emoji="🔥" aria-label="Fire" role="radio" aria-checked="false">🔥</button>
-          <button type="button" class="emoji-btn" data-emoji="💡" aria-label="Lightbulb" role="radio" aria-checked="false">💡</button>
-          <button type="button" class="emoji-btn" data-emoji="✅" aria-label="Check" role="radio" aria-checked="false">✅</button>
-          <button type="button" class="emoji-btn" data-emoji="⚡" aria-label="Lightning" role="radio" aria-checked="false">⚡</button>
-          <button type="button" class="emoji-btn" data-emoji="🎨" aria-label="Palette" role="radio" aria-checked="false">🎨</button>
-          <button type="button" class="emoji-btn" data-emoji="📊" aria-label="Chart" role="radio" aria-checked="false">📊</button>
-          <button type="button" class="emoji-btn" data-emoji="🏁" aria-label="Flag" role="radio" aria-checked="false">🏁</button>
-          <button type="button" class="emoji-btn" data-emoji="💻" aria-label="Laptop" role="radio" aria-checked="false">💻</button>
-          <button type="button" class="emoji-btn" data-emoji="🔧" aria-label="Wrench" role="radio" aria-checked="false">🔧</button>
-          <button type="button" class="emoji-btn" data-emoji="📝" aria-label="Memo" role="radio" aria-checked="false">📝</button>
-          <button type="button" class="emoji-btn" data-emoji="🎪" aria-label="Circus" role="radio" aria-checked="false">🎪</button>
+          <button type="button" class="emoji-btn selected" data-emoji="🔖" aria-label="Bookmark" role="radio" aria-checked="true" tabindex="0">🔖</button>
+          <button type="button" class="emoji-btn" data-emoji="🚀" aria-label="Rocket" role="radio" aria-checked="false" tabindex="0">🚀</button>
+          <button type="button" class="emoji-btn" data-emoji="🎯" aria-label="Target" role="radio" aria-checked="false" tabindex="0">🎯</button>
+          <button type="button" class="emoji-btn" data-emoji="⭐" aria-label="Star" role="radio" aria-checked="false" tabindex="0">⭐</button>
+          <button type="button" class="emoji-btn" data-emoji="📌" aria-label="Pin" role="radio" aria-checked="false" tabindex="0">📌</button>
+          <button type="button" class="emoji-btn" data-emoji="🔥" aria-label="Fire" role="radio" aria-checked="false" tabindex="0">🔥</button>
+          <button type="button" class="emoji-btn" data-emoji="💡" aria-label="Lightbulb" role="radio" aria-checked="false" tabindex="0">💡</button>
+          <button type="button" class="emoji-btn" data-emoji="✅" aria-label="Check" role="radio" aria-checked="false" tabindex="0">✅</button>
+          <button type="button" class="emoji-btn" data-emoji="⚡" aria-label="Lightning" role="radio" aria-checked="false" tabindex="0">⚡</button>
+          <button type="button" class="emoji-btn" data-emoji="🎨" aria-label="Palette" role="radio" aria-checked="false" tabindex="0">🎨</button>
+          <button type="button" class="emoji-btn" data-emoji="📊" aria-label="Chart" role="radio" aria-checked="false" tabindex="0">📊</button>
+          <button type="button" class="emoji-btn" data-emoji="🏁" aria-label="Flag" role="radio" aria-checked="false" tabindex="0">🏁</button>
+          <button type="button" class="emoji-btn" data-emoji="💻" aria-label="Laptop" role="radio" aria-checked="false" tabindex="0">💻</button>
+          <button type="button" class="emoji-btn" data-emoji="🔧" aria-label="Wrench" role="radio" aria-checked="false" tabindex="0">🔧</button>
+          <button type="button" class="emoji-btn" data-emoji="📝" aria-label="Memo" role="radio" aria-checked="false" tabindex="0">📝</button>
+          <button type="button" class="emoji-btn" data-emoji="🎪" aria-label="Circus" role="radio" aria-checked="false" tabindex="0">🎪</button>
         </div>
       </div>
       <div class="form-actions">
-        <button id="save-filter-btn" class="btn-primary" disabled aria-label="Save Filter (disabled - enter a name)">
+        <button id="save-filter-btn" class="btn-primary" disabled aria-label="Save Filter (disabled - enter a name)" tabindex="2">
           💾 Save Filter
         </button>
       </div>
