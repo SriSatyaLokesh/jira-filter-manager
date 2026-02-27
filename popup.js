@@ -231,8 +231,11 @@ const ERROR_MESSAGES = {
 // Performance measurement (UI-01 target: < 200ms)
 const perfStart = performance.now();
 
-// Module-level state for emoji selection
+// Module-level state for emoji selection (Plan 04-01)
 let selectedEmoji = '🔖'; // Default emoji
+
+// Module-level state for board context caching (Plan 04-02)
+let cachedBoardContext = null; // Cleared when popup closes
 
 // State Elements
 const loadingState = document.getElementById('loading-state');
@@ -753,13 +756,16 @@ async function initPopup() {
       if (!response.payload) {
         // Valid response, but not on a board page
         console.log('[Popup] Not on a Jira board page');
+        cachedBoardContext = null; // Clear cache
         showNonBoardState();
         logPerformance();
         return;
       }
       
-      // Success: On a Jira board
+      // Success: On a Jira board - cache context for save operations (Plan 04-02)
+      cachedBoardContext = response.payload;
       console.log('[Popup] Board detected:', response.payload.boardId, 'in workspace:', response.payload.workspace);
+      console.log('[Popup] Board context cached for save operations');
       showEmptyState(response.payload);
       logPerformance();
       
@@ -798,6 +804,226 @@ function logPerformance() {
   if (renderTime > 200) {
     console.warn(`[Popup] ⚠️  Render time exceeds 200ms target (${renderTime.toFixed(2)}ms)`);
   }
+}
+
+/**
+ * ============================================================================
+ * SAVE FILTER FLOW (Plan 04-02)
+ * ============================================================================
+ */
+
+// Toast timeout handle (for auto-dismiss)  
+let toastTimeout = null;
+
+/**
+ * Get current board context from content script.
+ * Similar to initPopup() but can be called on-demand.
+ * 
+ * @returns {Promise<Object|null>} Board context or null if not on board
+ */
+async function getCurrentBoardContext() {
+  try {
+    // Use cached context if available
+    if (cachedBoardContext) {
+      console.log('[Save] Using cached board context');
+      return cachedBoardContext;
+    }
+    
+    // Otherwise query content script
+    const [tab] = await chrome.tabs.query({ 
+      active: true, 
+      currentWindow: true 
+    });
+    
+    if (!tab?.id) {
+      console.warn('[Save] No active tab found');
+      return null;
+    }
+    
+    const response = await getBoardContextWithTimeout(tab.id);
+    
+    if (!isValidBoardContextResponse(response)) {
+      console.warn('[Save] Invalid response from content script');
+      return null;
+    }
+    
+    return response.payload;
+    
+  } catch (error) {
+    console.error('[Save] Failed to get board context:', error);
+    return null;
+  }
+}
+
+/**
+ * Handle save filter button click.
+ * Captures current board state and saves to storage.
+ */
+async function handleSaveFilter() {
+  const saveStart = performance.now();
+  console.log('[Save] Starting save filter flow');
+  
+  const nameInput = document.getElementById('filter-name-input');
+  const filterName = nameInput.value.trim();
+  
+  // Basic check (full validation in 04-03)
+  if (!filterName) {
+    console.warn('[Save] Filter name is empty');
+    return;
+  }
+  
+  try {
+    // Get current board context
+    const boardContext = await getCurrentBoardContext();
+    
+    if (!boardContext) {
+      console.error('[Save] Not on a board page');
+      showErrorToast(ERROR_MESSAGES.SAVE_FAILED);
+      return;
+    }
+    
+    // Prepare filter object
+    const filter = {
+      name: filterName,
+      icon: selectedEmoji,
+      queryParams: boardContext.queryParams,
+      baseUrl: boardContext.baseUrl
+    };
+    
+    // Save to storage
+    await StorageService.saveFilter(boardContext.boardId, filter);
+    
+    // Success handling
+    const saveDuration = performance.now() - saveStart;
+    console.log('[Save] Filter saved successfully:', {
+      name: filterName,
+      boardId: boardContext.boardId,
+      duration: saveDuration.toFixed(2) + 'ms'
+    });
+    
+    if (saveDuration > 100) {
+      console.warn('[Save] ⚠️ Save operation slow:', saveDuration.toFixed(2) + 'ms');
+    }
+    
+    handleSaveSuccess();
+    
+  } catch (error) {
+    const saveDuration = performance.now() - saveStart;
+    console.error('[Save] Save failed:', {
+      filterName,
+      duration: saveDuration.toFixed(2) + 'ms',
+      error: error.message,
+      stack: error.stack
+    });
+    
+    // Show appropriate error message
+    if (error.message.includes('quota')) {
+      showErrorToast(ERROR_MESSAGES.QUOTA_EXCEEDED);
+    } else if (error.message.includes('corrupted')) {
+      showErrorToast(ERROR_MESSAGES.CORRUPTED_DATA);
+    } else {
+      showErrorToast(ERROR_MESSAGES.SAVE_FAILED);
+    }
+  }
+}
+
+/**
+ * Handle successful filter save.
+ * Clears form and shows success feedback.
+ */
+function handleSaveSuccess() {
+  // Clear name input
+  const nameInput = document.getElementById('filter-name-input');
+  if (nameInput) {
+    nameInput.value = '';
+  }
+  
+  // Reset emoji to default
+  selectDefaultEmoji();
+  
+  // Disable save button (empty input)
+  const saveBtn = document.getElementById('save-filter-btn');
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.setAttribute('aria-label', 'Save Filter (disabled - enter a name)');
+  }
+  
+  // Show success toast
+  showSuccessToast('Filter saved! 🎉');
+  
+  console.log('[Save] Form reset, ready for next save');
+  
+  // Future (Phase 5): Reload filter list to show new filter
+}
+
+/**
+ * Show success toast notification.
+ * 
+ * @param {string} message - Success message to display
+ */
+function showSuccessToast(message) {
+  showToast(message, false);
+}
+
+/**
+ * Show error toast notification.
+ * 
+ * @param {Object} errorConfig - ERROR_MESSAGES config object
+ */
+function showErrorToast(errorConfig) {
+  const message = `${errorConfig.icon} ${errorConfig.message}`;
+  showToast(message, true);
+}
+
+/**
+ * Generic toast display function.
+ * 
+ * @param {string} message - Message to display
+ * @param {boolean} isError - Whether this is an error toast
+ */
+function showToast(message, isError = false) {
+  const container = document.getElementById('toast-container');
+  const toast = container?.querySelector('.toast');
+  const messageEl = toast?.querySelector('.toast-message');
+  
+  if (!container || !toast || !messageEl) {
+    console.error('[Toast] Toast elements not found');
+    return;
+  }
+  
+  // Clear existing timeout
+  if (toastTimeout) {
+    clearTimeout(toastTimeout);
+  }
+  
+  // Update message and style
+  messageEl.textContent = message;
+  toast.classList.toggle('error', isError);
+  
+  // Show toast
+  container.classList.remove('hidden');
+  
+  // Auto-hide after 2 seconds
+  toastTimeout = setTimeout(() => {
+    container.classList.add('hidden');
+  }, 2000);
+  
+  console.log('[Toast]', isError ? 'Error' : 'Success', 'toast shown:', message);
+}
+
+/**
+ * Setup save button event listener.
+ */
+function setupSaveButton() {
+  const saveBtn = document.getElementById('save-filter-btn');
+  
+  if (!saveBtn) {
+    console.warn('[Save] Save button not found');
+    return;
+  }
+  
+  saveBtn.addEventListener('click', handleSaveFilter);
+  console.log('[Save] Save button event listener attached');
 }
 
 /**
@@ -968,6 +1194,9 @@ function showEmptyState(boardContext) {
 document.addEventListener('DOMContentLoaded', () => {
   // Setup emoji picker interactions (Plan 04-01)
   setupEmojiPicker();
+  
+  // Setup save button event listener (Plan 04-02)
+  setupSaveButton();
   
   // Initialize popup (board detection)
   initPopup();
