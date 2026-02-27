@@ -1763,6 +1763,12 @@ function showNonBoardState() {
     emptyState.classList.add('hidden');
     filterList.classList.add('hidden');
     
+    // Also hide error state
+    const errorState = document.getElementById('error-state');
+    if (errorState) {
+      errorState.classList.add('hidden');
+    }
+    
     // Hide board header when not on board
     const boardHeader = document.getElementById('board-header');
     if (boardHeader) {
@@ -1801,9 +1807,16 @@ function showEmptyState(boardContext) {
       return;
     }
     
+    // Show empty state, hide all others
     emptyState.classList.remove('hidden');
     nonBoardState.classList.add('hidden');
     filterList.classList.add('hidden');
+    
+    // Also hide error state
+    const errorState = document.getElementById('error-state');
+    if (errorState) {
+      errorState.classList.add('hidden');
+    }
     
     // Show board context header
     const boardHeader = document.getElementById('board-header');
@@ -1948,15 +1961,23 @@ async function showFilterList(boardContext) {
     const filters = await StorageService.getFilters(boardContext.boardId);
     renderFilterList(filters);
     
-    // Show filter list, hide states
+    // Show filter list, hide all other states
     const filterList = document.getElementById('filter-list');
     const emptyState = document.getElementById('empty-state');
     const nonBoardState = document.getElementById('non-board-state');
+    const errorState = document.getElementById('error-state');
     
-    if (filterList && emptyState && nonBoardState) {
+    if (filterList) {
       filterList.classList.remove('hidden');
+    }
+    if (emptyState) {
       emptyState.classList.add('hidden');
+    }
+    if (nonBoardState) {
       nonBoardState.classList.add('hidden');
+    }
+    if (errorState) {
+      errorState.classList.add('hidden');
     }
     
     console.log('[Popup] Filter list shown with', filters.length, 'filter(s)');
