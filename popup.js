@@ -1757,8 +1757,25 @@ async function applyFilter(filter, boardId) {
       window.close();
     }, 50);
   } catch (error) {
-    console.error('[Apply] Filter application failed:', error);
+    // ERR-05: Tab navigation failures handled gracefully
+    console.error('[Apply] Filter application failed:', {
+      error: error.message,
+      filterId: filter.id,
+      filterName: filter.name,
+      stack: error.stack,
+    });
+
+    // User-facing error message
     showToast(ERROR_MESSAGES.APPLY_FAILED.message, true);
+
+    // Remove applying class so user can retry
+    // Note: This assumes card element is still in DOM (usually is)
+    const cardElement = document.querySelector(`[data-filter-id="${filter.id}"]`);
+    if (cardElement) {
+      cardElement.classList.remove('applying');
+    }
+
+    // Popup stays open for retry (don't call window.close())
   }
 }
 
