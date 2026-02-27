@@ -95,9 +95,15 @@ Delivers a production-grade Chrome Extension for saving and restoring Jira board
 - [ ] Storage errors show user-facing toast (don't crash popup)
 - [ ] Storage quota checked on save operations
 
-**Estimated Plans:** 2
+**Status:** 📋 Planned (2026-02-27)
+
+**Estimated Plans:** 2  
+**Actual Plans:** 2 (03-01, 03-02)
 - 03-01-PLAN: Storage Schema & Service Layer
 - 03-02-PLAN: Error Handling & Quota Monitoring
+
+**Wave Structure:**
+- Wave 1: Plans 03-01, 03-02 (sequential recommended - 03-02 depends on 03-01)
 
 ---
 
