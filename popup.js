@@ -830,31 +830,48 @@ async function checkStorageQuota() {
 }
 
 /**
- * Send message to content script with timeout protection
+ * Send message to content script with timeout protection and retry logic.
+ * Handles the common "Receiving end does not exist" error by retrying.
  * 
  * @param {number} tabId - Active tab ID
  * @param {number} timeoutMs - Timeout in milliseconds (default: 1000ms)
+ * @param {number} retries - Number of retry attempts (default: 2)
  * @returns {Promise<Object>} Response from content script
- * @throws {Error} If timeout occurs or message send fails
+ * @throws {Error} If all retries fail or timeout occurs
  */
-async function getBoardContextWithTimeout(tabId, timeoutMs = 1000) {
-  return Promise.race([
-    // Actual message send with error handling
-    (async () => {
-      try {
-        return await chrome.tabs.sendMessage(tabId, { type: 'GET_BOARD_CONTEXT' });
-      } catch (error) {
-        console.error('🔖 [JFM] [Popup] chrome.tabs.sendMessage failed:', error.message);
-        // Content script not injected or tab closed
-        throw new Error(`Message send failed: ${error.message}`);
+async function getBoardContextWithTimeout(tabId, timeoutMs = 1000, retries = 2) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await Promise.race([
+        // Actual message send
+        chrome.tabs.sendMessage(tabId, { type: 'GET_BOARD_CONTEXT' }),
+        
+        // Timeout promise
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Content script timeout')), timeoutMs)
+        ),
+      ]);
+      
+      // Success - return response
+      Logger.debug(`[Popup] Board context received (attempt ${attempt + 1}/${retries + 1})`);
+      return response;
+      
+    } catch (error) {
+      const isLastAttempt = attempt === retries;
+      const isConnectionError = error.message.includes('Receiving end does not exist');
+      
+      if (isConnectionError && !isLastAttempt) {
+        // Content script not ready yet - wait and retry
+        Logger.debug(`[Popup] Content script not ready (attempt ${attempt + 1}/${retries + 1}), retrying in ${100 * (attempt + 1)}ms...`);
+        await new Promise(resolve => setTimeout(resolve, 100 * (attempt + 1))); // 100ms, 200ms
+        continue;
       }
-    })(),
-    
-    // Timeout promise
-    new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Content script timeout')), timeoutMs)
-    ),
-  ]);
+      
+      // Final attempt failed or non-retryable error
+      Logger.error(`[Popup] chrome.tabs.sendMessage failed after ${attempt + 1} attempts:`, error.message);
+      throw new Error(`Message send failed: ${error.message}`);
+    }
+  }
 }
 
 /**
@@ -1247,13 +1264,18 @@ async function initPopup() {
       // Content script not responding or timeout
       loadingState.classList.add('hidden');
       
-      if (messageError.message === 'Content script timeout') {
-        console.log('[Popup] Content script timeout - likely not on Jira page');
+      if (messageError.message.includes('Receiving end does not exist')) {
+        Logger.warn('[Popup] Content script not loaded - page may need refresh');
+        // Show user-friendly error with refresh suggestion
+        showErrorState('Extension not ready. Please refresh the page (F5) and try again.');
+      } else if (messageError.message === 'Content script timeout') {
+        Logger.info('[Popup] Content script timeout - likely not on Jira page');
+        showNonBoardState();
       } else {
-        console.warn('[Popup] Message passing failed:', messageError.message);
+        Logger.warn('[Popup] Message passing failed:', messageError.message);
+        showNonBoardState();
       }
       
-      showNonBoardState();
       PerformanceMonitor.end('popup:init', 200);
       PerformanceMonitor.measureTimeToInteractive();
       measureMemoryUsage();
