@@ -1729,14 +1729,33 @@ async function applyFilter(filter, boardId) {
 
     console.log('[Apply] Target URL constructed:', targetUrl);
 
-    // TODO: Plan 06-02 will add:
-    // - chrome.tabs.query() to get active tab
-    // - chrome.tabs.update() to navigate
-    // - StorageService.markUsed() to update timestamp
-    // - window.close() to close popup
+    // Get active tab (APPLY-03)
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-    // For now, just log (Plan 06-02 completes implementation)
-    console.log('[Apply] Navigation will be implemented in Plan 06-02');
+    if (!tab) {
+      console.error('[Apply] No active tab found');
+      showToast('Cannot apply: no active tab', true);
+      return; // Keep popup open for retry
+    }
+
+    console.log('[Apply] Active tab found:', { tabId: tab.id, url: tab.url });
+
+    // Navigate tab to target URL (APPLY-03)
+    await chrome.tabs.update(tab.id, { url: targetUrl });
+
+    console.log('[Apply] Navigation requested successfully');
+
+    // Update lastUsedAt timestamp (APPLY-04)
+    // Fire-and-forget: don't await (navigation already initiated)
+    StorageService.markUsed(boardId, filter.id)
+      .then(() => console.log('[Apply] Timestamp updated:', { filterId: filter.id }))
+      .catch(err => console.warn('[Apply] Timestamp update failed (non-critical):', err));
+
+    // Close popup after successful navigation (APPLY-05)
+    // Small delay allows navigation to initiate first
+    setTimeout(() => {
+      window.close();
+    }, 50);
   } catch (error) {
     console.error('[Apply] Filter application failed:', error);
     showToast(ERROR_MESSAGES.APPLY_FAILED.message, true);
