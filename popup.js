@@ -553,6 +553,55 @@ const StorageService = {
 };
 
 /**
+ * MANUAL ERROR TESTING GUIDE (Development Only)
+ * 
+ * Test 1: Storage Unavailable (Private Mode)
+ * - Open extension in Incognito window
+ * - Try to save a filter
+ * - Expected: Console error logged, operation fails gracefully
+ * - Verify: Popup doesn't crash (shows empty state)
+ * 
+ * Test 2: Quota Exceeded
+ * - Fill storage with dummy data:
+ *   const bigData = Array(1000).fill({ name: 'Test'.repeat(100), icon: '🚀', queryParams: '', baseUrl: 'https://test' });
+ *   chrome.storage.local.set({ filters: { '42': bigData } });
+ * - Try to save another filter
+ * - Expected: Error thrown at 95% threshold
+ * - Verify: Warning logged at 80% threshold
+ * 
+ * Test 3: Corrupted Data
+ * - Set invalid data structure:
+ *   chrome.storage.local.set({ filters: 'not an object' });
+ * - Call getFilters('42')
+ * - Expected: Returns empty array [], logs error
+ * - Verify: Popup doesn't crash
+ * 
+ * Test 4: Storage API Unavailable (Rare)
+ * - Cannot easily simulate (requires Chrome bug)
+ * - Covered by try-catch blocks
+ * - Error logged with stack trace
+ * 
+ * Test 5: Verify Structured Logging
+ * - Open browser console
+ * - Trigger various operations (save, delete, load)
+ * - Verify: All logs start with [StorageService]
+ * - Verify: Context data included in error logs
+ * 
+ * Test 6: Quota Monitoring
+ * - Run checkStorageQuota() in console
+ * - Verify: Returns { usedMB, quotaMB, percentage, nearLimit }
+ * - Add data to storage, re-run checkStorageQuota()
+ * - Verify: Percentage increases correctly
+ * 
+ * Console Commands:
+ * - Check storage: chrome.storage.local.get(null, console.log)
+ * - Clear storage: chrome.storage.local.clear()
+ * - Check quota: checkStorageQuota().then(console.log)
+ * - Test save: await StorageService.saveFilter('42', { name: 'Test', icon: '🚀', queryParams: '', baseUrl: 'https://test' })
+ * - Test delete: await StorageService.deleteFilter('42', '<filter-id>')
+ */
+
+/**
  * Check chrome.storage.local quota usage.
  * Warns in console if usage exceeds 80% of 5MB limit.
  * 
