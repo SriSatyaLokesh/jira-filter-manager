@@ -836,8 +836,9 @@ function createFilterCard(filter) {
   });
   
   // Keyboard support: Delete or Backspace when delete button focused (Plan 05-02 Task 7)
+  // Updated Plan 07-01 Task 6: Added Enter key support for accessibility
   deleteBtn.addEventListener('keydown', (e) => {
-    if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (e.key === 'Enter' || e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       e.stopPropagation();
       deleteBtn.click(); // Trigger click handler
@@ -1510,6 +1511,14 @@ function setupEmojiPicker() {
       
       console.log('[Emoji] Selected:', selectedEmoji);
     });
+
+    // Keyboard support (Plan 07-01 Task 5)
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault(); // Prevent space from scrolling
+        btn.click(); // Trigger click handler
+      }
+    });
   });
   
   console.log('[Emoji] Emoji picker initialized with', emojiButtons.length, 'emojis');
@@ -1617,6 +1626,9 @@ function showEmptyState(boardContext) {
     // Phase 5+: Check if filters exist in storage for this boardId
     //   - If filters exist: show filterList instead of emptyState
     //   - If no filters: show emptyState + save form (current behavior)
+    
+    // Set initial focus for keyboard accessibility (Plan 07-01 Task 4)
+    setInitialFocus();
   } catch (error) {
     console.error('[Popup] Failed to show empty state:', error);
     showNonBoardState();
@@ -1685,6 +1697,9 @@ async function showFilterList(boardContext) {
     
     // Setup scroll shadows (Plan 05-03 Task 4)
     setupScrollObserver();
+    
+    // Set initial focus for keyboard accessibility (Plan 07-01 Task 4)
+    setInitialFocus();
     
   } catch (error) {
     console.error('[Popup] Failed to show filter list:', error);
@@ -1853,6 +1868,56 @@ async function handleDeleteFilter(boardId, filterId, cardElement) {
   }
 }
 
+/**
+ * Setup keyboard shortcuts (Plan 07-01 Task 3).
+ * Escape key closes popup.
+ */
+function setupKeyboardShortcuts() {
+  document.addEventListener('keydown', (e) => {
+    // Escape key - close popup
+    if (e.key === 'Escape') {
+      console.log('[Keyboard] Escape pressed - closing popup');
+      window.close();
+    }
+  });
+}
+
+/**
+ * Focus first interactive element when popup opens (Plan 07-01 Task 4).
+ * Priority: save form input > first filter card > empty state link
+ */
+function setInitialFocus() {
+  // Wait for DOM to be fully rendered
+  requestAnimationFrame(() => {
+    // Priority 1: Save form input (if visible and board detected)
+    const filterNameInput = document.getElementById('filter-name-input');
+    if (filterNameInput && !filterNameInput.closest('.hidden')) {
+      filterNameInput.focus();
+      console.log('[Focus] Auto-focused: filter name input');
+      return;
+    }
+
+    // Priority 2: First filter card (if list has filters)
+    const firstFilterCard = document.querySelector('.filter-card');
+    if (firstFilterCard) {
+      firstFilterCard.focus();
+      console.log('[Focus] Auto-focused: first filter card');
+      return;
+    }
+
+    // Priority 3: Empty state link (if visible)
+    const emptyStateLink = document.querySelector('.empty-state a');
+    if (emptyStateLink) {
+      emptyStateLink.focus();
+      console.log('[Focus] Auto-focused: empty state link');
+      return;
+    }
+
+    // Fallback: No interactive elements (shouldn't happen)
+    console.log('[Focus] No focusable elements found');
+  });
+}
+
 // Initialize popup when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
   // Setup input validation (Plan 04-03)
@@ -1863,6 +1928,9 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Setup save button event listener (Plan 04-02)
   setupSaveButton();
+  
+  // Setup keyboard shortcuts (Plan 07-01 Task 3)
+  setupKeyboardShortcuts();
   
   // Initialize popup (board detection)
   initPopup();
