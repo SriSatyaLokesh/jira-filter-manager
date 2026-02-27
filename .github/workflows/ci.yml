@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium --with-deps
+
+      - name: Run Playwright tests
+        run: npm test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 30
+
+  lint:
+    name: Lint Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate manifest.json
+        run: |
+          if ! jq empty manifest.json 2>/dev/null; then
+            echo "❌ manifest.json is invalid JSON"
+            exit 1
+          fi
+          echo "✅ manifest.json is valid"
+
+      - name: Check for console.log statements
+        run: |
+          if grep -r "console\.log" popup.js content.js background.js 2>/dev/null | grep -v "console\.error\|console\.warn"; then
+            echo "⚠️  Found console.log statements (consider using console.error/warn for production)"
+          else
+            echo "✅ No console.log statements found"
+          fi
+
+      - name: Verify required files
+        run: |
+          required_files=("manifest.json" "popup.html" "popup.js" "popup.css" "content.js" "background.js" "README.md" "LICENSE" "PRIVACY_POLICY.md")
+          missing=0
+          
+          for file in "${required_files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "❌ Missing required file: $file"
+              missing=1
+            fi
+          done
+          
+          if [ $missing -eq 1 ]; then
+            exit 1
+          fi
+          
+          echo "✅ All required files present"
+
+  security:
+    name: Security Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for sensitive patterns
+        run: |
+          if grep -r "API_KEY\|SECRET\|PASSWORD\|TOKEN" --include="*.js" --exclude-dir=node_modules --exclude-dir=tests . 2>/dev/null; then
+            echo "⚠️  Found potential sensitive data patterns (review manually)"
+          else
+            echo "✅ No obvious sensitive patterns found"
+          fi
+
+      - name: Verify permissions in manifest
+        run: |
+          required_perms='["storage","activeTab"]'
+          if jq -e '.permissions | sort == ('"$required_perms"' | sort)' manifest.json > /dev/null; then
+            echo "✅ Permissions match expected minimal set"
+          else
+            echo "⚠️  Permissions differ from expected - review manually"
+            jq '.permissions' manifest.json
+          fi

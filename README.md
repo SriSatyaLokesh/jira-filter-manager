@@ -1,5 +1,9 @@
 # Jira-Filter-Manager
 
+[![CI](https://github.com/SriSatyaLokesh/jira-filter-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/SriSatyaLokesh/jira-filter-manager/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome-Extension-blue.svg)](https://chrome.google.com/webstore)
+
 **Save and restore Jira board filter states with one click. Zero friction, 100% local.**
 
 ## Features ✨
@@ -391,9 +395,21 @@ MIT License - see [LICENSE](LICENSE) for details
 
 ---
 
+## 🤝 Contributing
+
+Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for:
+- Setting up your development environment
+- Code standards and best practices
+- Pull request process
+- Testing guidelines
+
+Found a bug? Have a feature request? Open an [issue](https://github.com/SriSatyaLokesh/jira-filter-manager/issues)!
+
+---
+
 ## 🙏 Acknowledgments
 
-Built with the [GSD (Get Stuff Done) framework](https://github.com/SriSatyaLokesh/jira-filter-manager/tree/main/.github/instructions) for structured AI-assisted development.
+Built with the [GSD (Get Stuff Done) framework](https://github.com/affaan-m/everything-claude-code) for structured AI-assisted development.
 
 ---
 
@@ -401,9 +417,11 @@ Built with the [GSD (Get Stuff Done) framework](https://github.com/SriSatyaLokes
 
 - **Issues**: [GitHub Issues](https://github.com/SriSatyaLokesh/jira-filter-manager/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/SriSatyaLokesh/jira-filter-manager/discussions)
-- **Email**: [Contact maintainer](mailto:your-email@example.com)
+- **Documentation**: [GitHub Wiki](https://github.com/SriSatyaLokesh/jira-filter-manager/wiki)
 
 ---
+
+**Made with ❤️ for Jira users who value their time**
 
 <div align="center">
   <sub>Made with ❤️ for Jira users tired of filter fatigue</sub>

@@ -1,0 +1,49 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Chrome Extension
+*.crx
+*.pem
+build/
+jira-filter-manager*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+
+# Development artifacts (GSD framework)
+.gsd/
+everything-claude-code/
+testsroject/
+
+# GitHub - Keep only essential files for public repo
+.github/copilot-instructions.md
+.github/agents/
+.github/docs/
+.github/instructions/
+.github/prompts/
+.github/skills/
+# Keep: .github/workflows/, .github/ISSUE_TEMPLATE/, .github/pull_request_template.md
+
+# Publishing scripts (keep source, ignore in repo)
+# package-for-store.ps1

@@ -1,0 +1,20 @@
+{
+  "name": "jira-filter-manager",
+  "version": "1.0.0",
+  "description": "Save and restore Jira board filter states with one click",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "package": "pwsh -File ./package-for-store.ps1"
+  },
+  "keywords": ["jira", "chrome-extension", "filters"],
+  "author": "SriSatyaLokesh",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
