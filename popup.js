@@ -362,6 +362,50 @@ const StorageService = {
     
     await chrome.storage.local.set({ filters });
   },
+
+  /**
+   * Mark a filter as used (update lastUsedAt timestamp).
+   * Used when applying a filter to track usage for "recently used" sorting.
+   * Fire-and-forget operation - no need to await in apply flow.
+   * 
+   * @param {string} boardId - Jira board ID (e.g., "42")
+   * @param {string} filterId - Filter UUID to mark as used
+   * @returns {Promise<void>}
+   * 
+   * @example
+   * // Mark filter as used (typically called after applying filter)
+   * await chrome.tabs.update(tab.id, { url: targetUrl });
+   * StorageService.markUsed(boardId, filterId); // Fire-and-forget
+   * window.close();
+   * 
+   * @example
+   * // Verify timestamp updated
+   * const filters = await StorageService.getFilters('42');
+   * console.log(filters[0].lastUsedAt); // Initially null
+   * await StorageService.markUsed('42', filters[0].id);
+   * const updated = await StorageService.getFilters('42');
+   * console.log(updated[0].lastUsedAt); // Now has timestamp
+   * 
+   * @example
+   * // Safe to call on non-existent filter (no-op)
+   * await StorageService.markUsed('42', 'nonexistent-id'); // No error
+   */
+  async markUsed(boardId, filterId) {
+    // Test: Mark filter as used → lastUsedAt changes from null to timestamp
+    // Test: Mark filter multiple times → lastUsedAt updates to latest timestamp
+    // Test: Mark non-existent filter → no-op (no error, no storage write)
+    // Test: Mark filter on non-existent board → no-op (no error)
+    // Test: Fire-and-forget usage → doesn't block popup close
+    
+    const data = await chrome.storage.local.get('filters');
+    const filters = data.filters ?? {};
+    
+    const filter = filters[boardId]?.find(f => f.id === filterId);
+    if (filter) {
+      filter.lastUsedAt = Date.now();
+      await chrome.storage.local.set({ filters });
+    }
+  },
 };
 
 /**
