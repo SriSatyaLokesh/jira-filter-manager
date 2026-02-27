@@ -259,7 +259,7 @@ Delivers a production-grade Chrome Extension for saving and restoring Jira board
 - Visual hierarchy and spacing refinement
 - Remaining error handling edge cases
 
-**Requirements:** UI-01 to UI-08, PERF-01 to PERF-05, ERR-07 (14 total)
+**Requirements:** UI-01 to UI-08, PERF-01 to PERF-05, ERR-06, ERR-07 (14 total)
 
 **Success Criteria:**
 - [ ] Popup renders in < 200ms from open to interactive
@@ -267,10 +267,20 @@ Delivers a production-grade Chrome Extension for saving and restoring Jira board
 - [ ] All performance targets met (< 50ms board detection, < 30ms storage read)
 - [ ] No console errors during normal operation
 
-**Estimated Plans:** 3
-- 07-01-PLAN: Keyboard Accessibility
-- 07-02-PLAN: Performance Optimization
-- 07-03-PLAN: UI Polish & Final Error Handling
+**Status:** ⏳ Planned (2026-02-27)
+
+**Estimated Plans:** 3  
+**Actual Plans:** 3 (07-01, 07-02, 07-03)
+- 07-01-PLAN: Keyboard Accessibility & Focus Management (8 tasks, 45-60 min)
+- 07-02-PLAN: Performance Optimization & Measurement (7 tasks, 55-70 min)
+- 07-03-PLAN: UI Polish & Final Error Handling (9 tasks, 75-95 min)
+
+**Total Estimated Time:** 175-225 minutes (~3-4 hours)
+
+**Wave Structure:**
+- Wave 1: Plan 07-01 (accessibility first - foundational)
+- Wave 2: Plan 07-02 (performance after accessibility verified)
+- Wave 3: Plan 07-03 (polish last - additive improvements)
 
 ---
 
@@ -344,4 +354,4 @@ Popup instantiated fresh on every open. All state loaded from storage. No in-pop
 
 ---
 
-_Last updated: February 26, 2026 after roadmap creation_
+_Last updated: February 27, 2026 after Phase 7 planning_
