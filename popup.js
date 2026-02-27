@@ -813,6 +813,34 @@ function createFilterCard(filter) {
   card.appendChild(iconEl);
   card.appendChild(infoEl);
   
+  // Delete actions container (Plan 05-02)
+  const actionsEl = document.createElement('div');
+  actionsEl.className = 'filter-actions';
+  
+  // Delete button
+  const deleteBtn = document.createElement('button');
+  deleteBtn.className = 'filter-delete';
+  deleteBtn.setAttribute('aria-label', `Delete filter: ${filter.name}`);
+  deleteBtn.setAttribute('title', 'Delete filter');
+  deleteBtn.textContent = '🗑️';
+  
+  // Stop click event propagation (prevent filter apply when deleting)
+  deleteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+  
+  // Keyboard support: Delete or Backspace when delete button focused (Plan 05-02 Task 7)
+  deleteBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      e.stopPropagation();
+      deleteBtn.click(); // Trigger click handler
+    }
+  });
+  
+  actionsEl.appendChild(deleteBtn);
+  card.appendChild(actionsEl);
+  
   return card;
 }
 
@@ -840,6 +868,21 @@ function renderFilterList(filters) {
   // Render each filter
   filters.forEach(filter => {
     const card = createFilterCard(filter);
+    
+    // Wire up delete button (Plan 05-02 Task 4)
+    const deleteBtn = card.querySelector('.filter-delete');
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', () => {
+        // Get board ID from cached context (Phase 4)
+        if (cachedBoardContext && cachedBoardContext.boardId) {
+          handleDeleteFilter(cachedBoardContext.boardId, filter.id, card);
+        } else {
+          console.error('[Delete] No cached board context available');
+          showToast('Cannot delete: board context lost', true);
+        }
+      });
+    }
+    
     filterListItems.appendChild(card);
   });
   
@@ -1226,7 +1269,30 @@ function handleSaveSuccess() {
   
   console.log('[Save] Form reset, ready for next save');
   
-  // Future (Phase 5): Reload filter list to show new filter
+  // Refresh filter list if currently shown (Plan 05-02 Task 6)
+  if (cachedBoardContext) {
+    (async () => {
+      try {
+        const filters = await StorageService.getFilters(cachedBoardContext.boardId);
+        
+        if (filters.length > 0) {
+          // If list was empty before, need to switch from empty state to list
+          const emptyState = document.getElementById('empty-state');
+          const filterList = document.getElementById('filter-list');
+          
+          if (emptyState && !emptyState.classList.contains('hidden')) {
+            // Was showing empty state, switch to filter list
+            showFilterList(cachedBoardContext);
+          } else if (filterList && !filterList.classList.contains('hidden')) {
+            // Already showing filter list, just re-render
+            renderFilterList(filters);
+          }
+        }
+      } catch (error) {
+        console.error('[Save] Failed to refresh filter list:', error);
+      }
+    })();
+  }
 }
 
 /**
@@ -1524,6 +1590,62 @@ async function showFilterList(boardContext) {
     console.error('[Popup] Failed to show filter list:', error);
     showToast(ERROR_MESSAGES.STORAGE_READ_FAILED.message, true);
     showEmptyState(boardContext); // Fallback: show empty state
+  }
+}
+
+/**
+ * Handle filter deletion with animation and storage removal (Plan 05-02).
+ * 
+ * @param {string} boardId - Board ID where filter lives
+ * @param {string} filterId - Filter UUID to delete
+ * @param {HTMLElement} cardElement - Filter card DOM element (for animation)
+ * 
+ * @example
+ * // Called from delete button click handler
+ * handleDeleteFilter(boardContext.boardId, filter.id, cardElement);
+ */
+async function handleDeleteFilter(boardId, filterId, cardElement) {
+  try {
+    console.log('[Delete] Starting deletion:', { boardId, filterId });
+    
+    // Start delete animation
+    cardElement.classList.add('deleting');
+    
+    // Wait for animation to complete (300ms from CSS --duration-normal)
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    // Remove from storage
+    await StorageService.deleteFilter(boardId, filterId);
+    console.log('[Delete] Removed from storage:', filterId);
+    
+    // Remove card from DOM
+    cardElement.remove();
+    
+    // Check if list is now empty
+    const remainingFilters = await StorageService.getFilters(boardId);
+    
+    if (remainingFilters.length === 0) {
+      console.log('[Delete] Last filter deleted, showing empty state');
+      const boardContext = cachedBoardContext; // From Phase 4
+      
+      if (boardContext) {
+        showEmptyState(boardContext);
+      } else {
+        console.warn('[Delete] No cached board context, showing non-board state');
+        showNonBoardState();
+      }
+    } else {
+      console.log('[Delete] Filters remaining:', remainingFilters.length);
+    }
+    
+  } catch (error) {
+    console.error('[Delete] Failed to delete filter:', error);
+    
+    // Remove animation class (restore card)
+    cardElement.classList.remove('deleting');
+    
+    // Show error toast (Plan 05-02 Task 5)
+    showToast(ERROR_MESSAGES.DELETE_FAILED.message, true);
   }
 }
 

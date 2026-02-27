@@ -660,6 +660,69 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.filter-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.filter-card:hover .filter-actions {
+  opacity: 1;
+}
+
+.filter-delete {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  padding: 0;
+  transition: all var(--duration-fast);
+  flex-shrink: 0;
+}
+
+.filter-delete:hover {
+  background: var(--error-background, rgba(239, 68, 68, 0.1));
+  transform: scale(1.1);
+}
+
+.filter-delete:active {
+  transform: scale(0.95);
+}
+
+/* Delete animation */
+.filter-card.deleting {
+  animation: fadeOutSlide var(--duration-normal) forwards;
+  pointer-events: none;
+}
+
+@keyframes fadeOutSlide {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+    max-height: 100px;
+    margin-bottom: 8px;
+  }
+  50% {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(20px);
+    max-height: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
 /* ============================================== */
 /* Toast Notification Styles (Plan 04-02) */
 /* ============================================== */
