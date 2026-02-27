@@ -793,6 +793,21 @@ body {
 }
 
 /* ============================================== */
+/* Apply Filter Animation (Plan 06-01) */
+/* ============================================== */
+
+.filter-card.applying {
+  background: var(--color-primary-alpha);
+  transform: scale(0.98);
+  transition: all 150ms var(--easing-smooth);
+}
+
+/* Applying state overrides hover (prevents hover flash) */
+.filter-card.applying:hover {
+  background: var(--color-primary-alpha);
+}
+
+/* ============================================== */
 /* Toast Notification Styles (Plan 04-02) */
 /* ============================================== */
 

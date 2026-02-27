@@ -215,6 +215,12 @@ const ERROR_MESSAGES = {
     icon: '⚠️'
   },
   
+  APPLY_FAILED: {
+    title: 'Apply Failed',
+    message: 'Failed to apply filter. Please try again.',
+    icon: '⚠️'
+  },
+  
   LOAD_FAILED: {
     title: 'Load Failed',
     message: 'Could not load filters. Try refreshing the page.',
@@ -840,6 +846,38 @@ function createFilterCard(filter) {
   
   actionsEl.appendChild(deleteBtn);
   card.appendChild(actionsEl);
+  
+  // Apply filter on click (Plan 06-01 Task 4)
+  // Note: Delete button click stops propagation, so it won't trigger this
+  card.addEventListener('click', async (e) => {
+    // Prevent multiple clicks while applying
+    if (card.classList.contains('applying')) {
+      return;
+    }
+
+    // Add visual feedback (APPLY-07)
+    card.classList.add('applying');
+
+    // Get board ID from cached context (Phase 4)
+    if (cachedBoardContext && cachedBoardContext.boardId) {
+      await applyFilter(filter, cachedBoardContext.boardId);
+    } else {
+      console.error('[Apply] No cached board context available');
+      showToast('Cannot apply: board context lost', true);
+      card.classList.remove('applying');
+    }
+
+    // Note: Card will be removed when popup closes (Plan 06-02)
+    // If error occurred, remove applying class so user can retry
+  });
+
+  // Keyboard support: Enter key applies filter (accessibility)
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !card.classList.contains('applying')) {
+      e.preventDefault();
+      card.click(); // Trigger click handler
+    }
+  });
   
   return card;
 }
@@ -1652,6 +1690,56 @@ async function showFilterList(boardContext) {
     console.error('[Popup] Failed to show filter list:', error);
     showToast(ERROR_MESSAGES.STORAGE_READ_FAILED.message, true);
     showEmptyState(boardContext); // Fallback: show empty state
+  }
+}
+
+/**
+ * Apply a saved filter by navigating to its URL (Plan 06-01).
+ * URL construction only - navigation happens in Plan 06-02.
+ *
+ * @param {Object} filter - Filter object from storage
+ * @param {string} filter.baseUrl - Board base URL
+ * @param {string} filter.queryParams - URL query parameters (may be empty)
+ * @param {string} filter.id - Filter UUID
+ * @param {string} filter.name - Filter name (for logging)
+ * @param {string} boardId - Board ID for timestamp update
+ * @returns {Promise<void>}
+ *
+ * @example
+ * const filter = {
+ *   baseUrl: 'https://acme.atlassian.net/.../boards/42',
+ *   queryParams: 'sprint=456&assignee=abc',
+ *   id: crypto.randomUUID(),
+ *   name: 'My Sprint'
+ * };
+ * await applyFilter(filter, '42');
+ */
+async function applyFilter(filter, boardId) {
+  try {
+    console.log('[Apply] Starting filter application:', {
+      filterId: filter.id,
+      filterName: filter.name,
+      boardId: boardId,
+    });
+
+    // Construct target URL (APPLY-02, APPLY-06)
+    const targetUrl = filter.queryParams
+      ? `${filter.baseUrl}?${filter.queryParams}`
+      : filter.baseUrl;
+
+    console.log('[Apply] Target URL constructed:', targetUrl);
+
+    // TODO: Plan 06-02 will add:
+    // - chrome.tabs.query() to get active tab
+    // - chrome.tabs.update() to navigate
+    // - StorageService.markUsed() to update timestamp
+    // - window.close() to close popup
+
+    // For now, just log (Plan 06-02 completes implementation)
+    console.log('[Apply] Navigation will be implemented in Plan 06-02');
+  } catch (error) {
+    console.error('[Apply] Filter application failed:', error);
+    showToast(ERROR_MESSAGES.APPLY_FAILED.message, true);
   }
 }
 
