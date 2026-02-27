@@ -12,17 +12,50 @@
  * - Should NOT manipulate DOM (read-only observer)
  */
 
+/* ============================================== */
+/* Logging Configuration (Plan 07-03 Task 6) */
+/* ============================================== */
+
+const LOG_LEVEL = 'debug'; // Change to 'error' for production
+
+const Logger = {
+  debug(message, ...args) {
+    if (LOG_LEVEL === 'debug') {
+      console.log(message, ...args);
+    }
+  },
+  
+  info(message, ...args) {
+    if (LOG_LEVEL === 'debug' || LOG_LEVEL === 'info') {
+      console.info(message, ...args);
+    }
+  },
+  
+  warn(message, ...args) {
+    if (LOG_LEVEL !== 'silent') {
+      console.warn(message, ...args);
+    }
+  },
+  
+  error(message, ...args) {
+    console.error(message, ...args);
+  },
+};
+
 /**
- * Extracts board context from current page URL.
+ * Extracts board context from current page URL (Plan 07-03 Task 5).
  * 
- * Supports Jira Cloud next-gen board URLs only. Classic boards (rapidView=) NOT supported.
+ * Supports:
+ * - Next-gen boards: /jira/software/c/projects/{project}/boards/{id}
+ * - Classic boards: /secure/RapidBoard.jspa?rapidView={id}
+ * - Direct board links: /jira/software/projects/{project}/boards/{id}
  * 
  * @param {string} href - Full URL to parse (e.g., window.location.href)
  * @returns {{boardId: string, baseUrl: string, queryParams: string, workspace: string}|null} 
  *          Board context object or null if not on a board page
  * 
  * @example
- * // Valid board URL
+ * // Next-gen board
  * extractBoardContext('https://acme.atlassian.net/jira/software/c/projects/ENG/boards/42?sprint=123')
  * // Returns:
  * // {
@@ -33,42 +66,47 @@
  * // }
  * 
  * @example
+ * // Classic board
+ * extractBoardContext('https://acme.atlassian.net/secure/RapidBoard.jspa?rapidView=42&sprint=123')
+ * // Returns:
+ * // {
+ * //   boardId: "42",
+ * //   baseUrl: "https://acme.atlassian.net/secure/RapidBoard.jspa?rapidView=42",
+ * //   queryParams: "sprint=123",
+ * //   workspace: "acme"
+ * // }
+ * 
+ * @example
  * // Non-board page
  * extractBoardContext('https://acme.atlassian.net/jira/software/c/projects/ENG/backlog')
  * // Returns: null
- * 
- * TEST CASES:
- * 
- * Valid board URLs (should return board context):
- * - https://acme.atlassian.net/jira/software/c/projects/ENG/boards/42
- * - https://acme.atlassian.net/jira/software/c/projects/ENG/boards/42?sprint=123&assignee=abc
- * - https://acme.atlassian.net/jira/software/c/projects/ENG/boards/42/
- * - https://acme.atlassian.net/jira/software/c/projects/ENG/boards/42/reports
- * - https://acme.atlassian.net/jira/software/c/projects/ENG/boards/42?jql=project%3DENG
- * 
- * Invalid URLs (should return null):
- * - https://acme.atlassian.net/jira/software/c/projects/ENG/backlog (backlog, not board)
- * - https://acme.atlassian.net/secure/RapidBoard.jspa?rapidView=42 (classic board - not supported)
- * - https://acme.atlassian.net/browse/ENG-123 (issue view)
- * - https://acme.atlassian.net/jira/software/c/projects/ENG/roadmap (roadmap)
  * 
  * Edge cases:
  * - Trailing slashes: Stripped from base URL
  * - Subpaths (/reports, /settings): Stripped from base URL
  * - Empty query params: Returns "" (empty string, not null)
  * - Complex query params: Stored verbatim (no URL decoding, 100% fidelity)
+ * - Pagination params: Filtered out (selectedIssue)
  * - Workspace with hyphens: "my-company" extracts correctly
  */
 function extractBoardContext(href) {
   try {
     const url = new URL(href);
     
-    // Extract board ID from path: /boards/{id} or /boards/{id}/...
-    // Pattern matches: /boards/123, /boards/123/, /boards/123/reports, etc.
-    // Does NOT match classic boards: /secure/RapidBoard.jspa?rapidView=123
-    const boardMatch = url.pathname.match(/\/boards\/(\d+)/);
+    // Pattern 1: Next-gen boards (primary)
+    let boardMatch = url.pathname.match(/\/boards\/(\d+)/);
+    let isClassicBoard = false;
     
+    // Pattern 2: Classic boards (fallback)
     if (!boardMatch) {
+      const rapidView = url.searchParams.get('rapidView');
+      if (rapidView && /^\d+$/.test(rapidView)) {
+        boardMatch = [null, rapidView]; // Synthetic match
+        isClassicBoard = true;
+      }
+    }
+    
+    if (!boardMatch || !boardMatch[1]) {
       // Not on a board page (could be backlog, roadmap, issue view, settings, etc.)
       // This is expected behavior - return null to indicate non-board page
       return null;
@@ -76,39 +114,50 @@ function extractBoardContext(href) {
     
     const boardId = boardMatch[1];
     
-    // Construct base URL: origin + pathname up to /boards/{id}
-    // Normalize by removing:
-    // - Trailing slashes: /boards/42/ → /boards/42
-    // - Subpaths: /boards/42/reports → /boards/42
-    // This ensures consistent base URL for filter restoration
-    const pathUpToBoardId = url.pathname.substring(0, url.pathname.indexOf(`/boards/${boardId}`) + `/boards/${boardId}`.length);
-    const normalizedPath = pathUpToBoardId.replace(/\/$/, ''); // Strip trailing slash
-    const baseUrl = `${url.origin}${normalizedPath}`;
+    // Base URL construction
+    let baseUrl;
+    if (isClassicBoard) {
+      // Classic format: include rapidView in base URL
+      baseUrl = `${url.origin}${url.pathname}?rapidView=${boardId}`;
+    } else {
+      // Next-gen format: origin + pathname up to /boards/{id}
+      const pathUpToBoardId = url.pathname.substring(
+        0, 
+        url.pathname.indexOf(`/boards/${boardId}`) + `/boards/${boardId}`.length
+      );
+      const normalizedPath = pathUpToBoardId.replace(/\/$/, ''); // Strip trailing slash
+      baseUrl = `${url.origin}${normalizedPath}`;
+    }
     
-    // Extract query parameters verbatim (no parsing, no decoding)
-    // Why verbatim? Jira query params can contain:
-    // - Complex JQL: jql=project%3DENG%20AND%20assignee%3DcurrentUser()
-    // - User AAIDs: assignee=557058:abc123def456
-    // - Function calls: assignee=currentUser()
-    // Parsing would lose encoding fidelity. Store raw string for 100% accuracy on restore.
-    const queryParams = url.search.slice(1); // Strip leading '?', returns "" if no query string
+    // Query params (exclude pagination params and rapidView for classic)
+    const excludedParams = ['selectedIssue']; // Pagination param
+    if (isClassicBoard) {
+      excludedParams.push('rapidView'); // Already in baseUrl for classic
+    }
+    
+    const queryParams = Array.from(url.searchParams.entries())
+      .filter(([key]) => !excludedParams.includes(key))
+      .map(([key, val]) => `${key}=${val}`)
+      .join('&');
     
     // Extract workspace name from hostname
     // Example: "acme.atlassian.net" → "acme"
     // Handles hyphens: "my-company.atlassian.net" → "my-company"
-    // Edge case: Custom domains would return first subdomain (acceptable for v1.0)
     const workspace = url.hostname.split('.')[0];
     
-    return {
+    const context = {
       boardId,
       baseUrl,
       queryParams,
       workspace,
     };
+    
+    Logger.debug('[BoardContext] Extracted:', context);
+    return context;
+    
   } catch (error) {
     // URL parsing can fail if href is malformed (extremely rare in practice)
-    // Log detailed error context for debugging
-    console.error('[Content Script] URL parsing failed:', {
+    Logger.error('[BoardContext] Extraction failed:', {
       error: error.message,
       href: href,
       hostname: window.location.hostname,
@@ -172,4 +221,4 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 // Log content script injection for debugging
-console.log('[Content Script] Loaded on:', window.location.hostname);
+Logger.debug('[Content Script] Loaded on:', window.location.hostname);

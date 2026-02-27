@@ -36,6 +36,41 @@
  * All failures degrade gracefully to non-board state.
  */
 
+/* ============================================== */
+/* Logging Configuration (Plan 07-03 Task 6) */
+/* ============================================== */
+
+/**
+ * Log level control for production builds.
+ * Set LOG_LEVEL = 'error' for production to reduce console noise.
+ * Set LOG_LEVEL = 'debug' for development to see all logs.
+ */
+const LOG_LEVEL = 'debug'; // Change to 'error' for production
+
+const Logger = {
+  debug(message, ...args) {
+    if (LOG_LEVEL === 'debug') {
+      console.log(message, ...args);
+    }
+  },
+  
+  info(message, ...args) {
+    if (LOG_LEVEL === 'debug' || LOG_LEVEL === 'info') {
+      console.info(message, ...args);
+    }
+  },
+  
+  warn(message, ...args) {
+    if (LOG_LEVEL !== 'silent') {
+      console.warn(message, ...args);
+    }
+  },
+  
+  error(message, ...args) {
+    console.error(message, ...args);
+  },
+};
+
 /**
  * ============================================================================
  * STORAGE SCHEMA DOCUMENTATION
@@ -532,19 +567,20 @@ const StorageService = {
     // Test: Save filter with special chars in name → stored verbatim
     // Test: Generated UUID is unique (no collisions across 1000+ filters)
     // Test: Empty queryParams → stored as empty string (valid)
+    // Test: Quota at 95% → blocks save with error
+    // Test: Quota at 80% → saves but shows warning toast
     
-    const startTime = performance.now();
+    PerformanceMonitor.start('storage:save');
     
     try {
-      // Check quota before save
-      const quota = await checkStorageQuota();
+      // Check quota before saving (Plan 07-03 Task 4)
+      const quotaCheck = await checkStorageQuota();
       
-      if (quota.percentage >= 95) {
-        throw new Error('Storage quota exceeded. Delete old filters to free space.');
-      }
-      
-      if (quota.nearLimit) {
-        console.warn('[StorageService] Storage at', quota.percentage.toFixed(1) + '% capacity');
+      if (!quotaCheck.allowed) {
+        const message = `Storage full (${quotaCheck.usedMB.toFixed(1)}MB / 5MB). Delete old filters to continue.`;
+        Logger.error('[Storage] Save blocked - quota exceeded');
+        showToast(message, true);
+        throw new Error('STORAGE_QUOTA_EXCEEDED');
       }
       
       const data = await chrome.storage.local.get('filters');
@@ -566,29 +602,25 @@ const StorageService = {
       
       // Invalidate cache (Plan 07-02 Task 3)
       this.cache.delete(boardId);
-      console.log(`[Storage] Cache invalidated for board ${boardId}`);
+      Logger.debug(`[Storage] Cache invalidated for board ${boardId}`);
       
-      const duration = performance.now() - startTime;
-      if (duration > 100) {
-        console.warn('[StorageService] saveFilter slow:', {
-          duration: duration.toFixed(2) + 'ms',
-          boardId,
-          filterCount: filters[boardId].length
-        });
+      PerformanceMonitor.end('storage:save', 50);
+      
+      // Warning toast if approaching limit (Plan 07-03 Task 4)
+      if (quotaCheck.percentUsed >= 80) {
+        const warningMsg = `Storage at ${quotaCheck.percentUsed.toFixed(0)}%. Consider deleting old filters.`;
+        setTimeout(() => showToast(warningMsg, false), 500); // Delay so success toast shows first
       }
       
-      console.log('[StorageService] saveFilter completed:', {
-        duration: duration.toFixed(2) + 'ms',
+      Logger.debug('[StorageService] saveFilter completed:', {
         boardId,
         filterId: newFilter.id
       });
       
     } catch (error) {
-      const duration = performance.now() - startTime;
-      console.error('[StorageService] saveFilter failed:', {
+      Logger.error('[StorageService] saveFilter failed:', {
         boardId,
         filterName: filter.name,
-        duration: duration.toFixed(2) + 'ms',
         error: error.message,
         stack: error.stack
       });
@@ -757,12 +789,45 @@ const StorageService = {
  */
 
 /**
- * Check chrome.storage.local quota usage.
- * Warns in console if usage exceeds 80% of 5MB limit.
+ * Check chrome.storage.local quota usage (Plan 07-03 Task 4).
+ * Warns at 80%, blocks at 95% of 5MB limit.
  * 
- * @returns {Promise<Object>} { usedMB, quotaMB, percentage, nearLimit }
+ * @returns {Promise<{allowed: boolean, usedMB: number, percentUsed: number}>}
  * 
  * @example
+ * // Check quota before save
+ * const quota = await checkStorageQuota();
+ * if (!quota.allowed) {
+ *   showToast('Storage full!', true);
+ *   throw new Error('STORAGE_QUOTA_EXCEEDED');
+ * }
+ */
+async function checkStorageQuota() {
+  try {
+    const bytesUsed = await chrome.storage.local.getBytesInUse(null);
+    const QUOTA_BYTES = 5 * 1024 * 1024; // 5MB
+    const usedMB = bytesUsed / (1024 * 1024);
+    const percentUsed = (bytesUsed / QUOTA_BYTES) * 100;
+    
+    Logger.debug(`[Storage] Quota: ${usedMB.toFixed(2)}MB / 5MB (${percentUsed.toFixed(1)}%)`);
+    
+    // Block saving at 95% (critical)
+    if (percentUsed >= 95) {
+      return { allowed: false, usedMB, percentUsed };
+    }
+    
+    // Warn at 80% (warning)
+    if (percentUsed >= 80) {
+      Logger.warn(`[Storage] ⚠️ Approaching quota limit: ${percentUsed.toFixed(1)}%`);
+    }
+    
+    return { allowed: true, usedMB, percentUsed };
+    
+  } catch (error) {
+    Logger.error('[Storage] Failed to check quota:', error);
+    return { allowed: true, usedMB: 0, percentUsed: 0 }; // Fail open
+  }
+}
  * // Check current quota status
  * const quota = await checkStorageQuota();
  * console.log(quota);
@@ -1790,6 +1855,54 @@ function showEmptyState(boardContext) {
   } catch (error) {
     console.error('[Popup] Failed to show empty state:', error);
     showNonBoardState();
+  }
+}
+
+/**
+ * Show error state with retry button (Plan 07-03 Task 7).
+ * Used for persistent errors like storage failures or permission issues.
+ * 
+ * @param {string} message - Error message to display to user
+ * 
+ * @example
+ * // Storage read failed
+ * showErrorState('Failed to load filters. Please try again.');
+ * 
+ * @example
+ * // Permission denied
+ * showErrorState('Extension needs storage permission. Please check Chrome settings.');
+ */
+function showErrorState(message) {
+  try {
+    // Hide other states
+    document.getElementById('loading-state')?.classList.add('hidden');
+    document.getElementById('board-header')?.classList.add('hidden');
+    document.getElementById('save-filter-form')?.classList.add('hidden');
+    document.getElementById('filter-list')?.classList.add('hidden');
+    document.getElementById('empty-state')?.classList.add('hidden');
+    document.getElementById('non-board-state')?.classList.add('hidden');
+    
+    // Show error state
+    const errorState = document.getElementById('error-state');
+    const errorMessage = document.getElementById('error-message');
+    const retryBtn = document.getElementById('retry-btn');
+    
+    if (!errorState || !errorMessage || !retryBtn) {
+      Logger.error('[Popup] Error state elements not found in DOM');
+      return;
+    }
+    
+    errorMessage.textContent = message;
+    errorState.classList.remove('hidden');
+    
+    // Retry button reloads popup
+    retryBtn.onclick = () => {
+      window.location.reload();
+    };
+    
+    Logger.warn('[Popup] Error state shown:', message);
+  } catch (error) {
+    Logger.error('[Popup] Failed to show error state:', error);
   }
 }
 

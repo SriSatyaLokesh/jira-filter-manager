@@ -48,7 +48,37 @@
  * - Reload extension at chrome://extensions/
  */
 
-console.log('[Service Worker] Script loaded');
+/* ============================================== */
+/* Logging Configuration (Plan 07-03 Task 6) */
+/* ============================================== */
+
+const LOG_LEVEL = 'debug'; // Change to 'error' for production
+
+const Logger = {
+  debug(message, ...args) {
+    if (LOG_LEVEL === 'debug') {
+      console.log(message, ...args);
+    }
+  },
+  
+  info(message, ...args) {
+    if (LOG_LEVEL === 'debug' || LOG_LEVEL === 'info') {
+      console.info(message, ...args);
+    }
+  },
+  
+  warn(message, ...args) {
+    if (LOG_LEVEL !== 'silent') {
+      console.warn(message, ...args);
+    }
+  },
+  
+  error(message, ...args) {
+    console.error(message, ...args);
+  },
+};
+
+Logger.debug('[Service Worker] Script loaded');
 
 /**
  * Extension Installation Handler
@@ -73,7 +103,7 @@ console.log('[Service Worker] Script loaded');
  * - Heavy computation (blocks extension startup)
  */
 chrome.runtime.onInstalled.addListener((details) => {
-  console.log(`[Service Worker] Extension installed: ${details.reason}`);
+  Logger.debug(`[Service Worker] Extension installed: ${details.reason}`);
   
   // Future: Initialize chrome.storage.local schema here if needed
   // Example:
@@ -112,12 +142,12 @@ chrome.runtime.onInstalled.addListener((details) => {
  * Phase 2+: Add message type handlers as needed
  */
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  console.log('[Service Worker] Message received:', message.type, 'from:', sender.tab ? `tab ${sender.tab.id}` : 'popup');
+  Logger.debug('[Service Worker] Message received:', message.type, 'from:', sender.tab ? `tab ${sender.tab.id}` : 'popup');
   
   // Phase 1: No message types implemented yet
   // Log unknown types to help debug communication issues
   if (message.type) {
-    console.warn(`[Service Worker] Unknown message type: ${message.type}`);
+    Logger.warn(`[Service Worker] Unknown message type: ${message.type}`);
   }
   
   // Empty response for now - prevents caller from hanging
