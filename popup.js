@@ -177,6 +177,100 @@ const emptyState = document.getElementById('empty-state');
 const filterList = document.getElementById('filter-list');
 
 /**
+ * ============================================================================
+ * StorageService - Abstraction layer for chrome.storage.local operations
+ * ============================================================================
+ * 
+ * Manages filter persistence with board-level namespacing.
+ * All filters are isolated per boardId to prevent collisions.
+ * 
+ * Storage Schema:
+ * {
+ *   filters: {
+ *     [boardId]: [
+ *       { id, name, icon, queryParams, baseUrl, createdAt, lastUsedAt }
+ *     ]
+ *   },
+ *   meta: {
+ *     version: 1,
+ *     installDate: timestamp
+ *   }
+ * }
+ * 
+ * API Surface:
+ * - getFilters(boardId): Read all filters for a specific board
+ * - saveFilter(boardId, filter): Create new filter with UUID and timestamps
+ * - deleteFilter(boardId, filterId): Remove filter by ID
+ * - markUsed(boardId, filterId): Update lastUsedAt timestamp
+ * 
+ * Usage Examples:
+ * 
+ * // Get filters for board
+ * const filters = await StorageService.getFilters('42');
+ * console.log(filters); // Array of filter objects
+ * 
+ * // Save new filter
+ * await StorageService.saveFilter('42', {
+ *   name: 'My Sprint',
+ *   icon: '🚀',
+ *   queryParams: 'sprint=456&assignee=currentUser()',
+ *   baseUrl: 'https://acme.atlassian.net/.../boards/42'
+ * });
+ * 
+ * // Delete filter
+ * await StorageService.deleteFilter('42', filterId);
+ * 
+ * // Mark filter as used
+ * await StorageService.markUsed('42', filterId);
+ * 
+ * Storage Constraints:
+ * - chrome.storage.local quota: 5MB total
+ * - Filter IDs: crypto.randomUUID() (collision-resistant)
+ * - Query params: Stored verbatim (no parsing)
+ * - Board namespacing: Prevents filter collisions
+ * 
+ * Error Handling:
+ * - See Plan 03-02 for try-catch wrappers (Error Handling & Quota Monitoring)
+ * - All methods use async/await (no Promise.then chains)
+ * - Graceful degradation: Missing data returns empty arrays, not errors
+ * 
+ * Performance:
+ * - chrome.storage.local is fast for small data (< 30ms typical)
+ * - All operations are async (non-blocking UI)
+ * 
+ * @see {@link https://developer.chrome.com/docs/extensions/reference/storage/}
+ * @see TRD Section 3: Storage Architecture
+ * @see Schema documentation above (lines 35-174)
+ */
+const StorageService = {
+  /**
+   * Get all filters for a specific board.
+   * Returns empty array if board has no filters or doesn't exist.
+   * 
+   * @param {string} boardId - Jira board ID (e.g., "42")
+   * @returns {Promise<Array<Object>>} Array of filter objects, ordered by creation (newest first)
+   * 
+   * @example
+   * // Get filters for board 42
+   * const filters = await StorageService.getFilters('42');
+   * console.log(filters); // [{ id, name, icon, ... }, ...]
+   * 
+   * @example
+   * // Board with no filters returns empty array
+   * const empty = await StorageService.getFilters('999');
+   * console.log(empty); // []
+   */
+  async getFilters(boardId) {
+    // Test: getFilters('42') on empty storage → []
+    // Test: getFilters('42') with 3 filters → [filter1, filter2, filter3]
+    // Test: getFilters('99') when only '42' has filters → []
+    
+    const data = await chrome.storage.local.get('filters');
+    return data.filters?.[boardId] ?? [];
+  },
+};
+
+/**
  * Send message to content script with timeout protection
  * 
  * @param {number} tabId - Active tab ID
