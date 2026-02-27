@@ -717,6 +717,135 @@ function isValidBoardContextResponse(response) {
   return true;
 }
 
+/* ============================================== */
+/* Filter List Rendering (Plan 05-01) */
+/* ============================================== */
+
+/**
+ * Format timestamp as relative time string.
+ * 
+ * @param {number|null} timestamp - Unix timestamp in milliseconds (Date.now() format)
+ * @returns {string} Relative time string (e.g., "Just now", "2h ago", "3d ago")
+ * 
+ * @example
+ * formatRelativeTime(Date.now()) // "Just now"
+ * formatRelativeTime(Date.now() - 7200000) // "2h ago"
+ * formatRelativeTime(Date.now() - 86400000 * 3) // "3d ago"
+ * formatRelativeTime(null) // "Never used"
+ */
+function formatRelativeTime(timestamp) {
+  if (!timestamp) return 'Never used';
+  
+  const now = Date.now();
+  const diff = now - timestamp;
+  const seconds = Math.floor(diff / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  const weeks = Math.floor(days / 7);
+  const months = Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+  
+  if (seconds < 10) return 'Just now';
+  if (seconds < 60) return `${seconds}s ago`;
+  if (minutes < 60) return `${minutes}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days < 7) return `${days}d ago`;
+  if (weeks < 4) return `${weeks}w ago`;
+  if (months < 12) return `${months}mo ago`;
+  return `${years}y ago`;
+}
+
+/**
+ * Create a filter card DOM element.
+ * 
+ * @param {Object} filter - Filter object from storage
+ * @param {string} filter.id - Filter UUID
+ * @param {string} filter.name - Filter name (max 40 chars)
+ * @param {string} filter.icon - Single emoji character
+ * @param {number} filter.createdAt - Creation timestamp
+ * @param {number|null} filter.lastUsedAt - Last used timestamp (null if never used)
+ * @returns {HTMLElement} Filter card element ready to append to DOM
+ * 
+ * @example
+ * const filter = {
+ *   id: crypto.randomUUID(),
+ *   name: 'My Sprint',
+ *   icon: '🚀',
+ *   createdAt: Date.now(),
+ *   lastUsedAt: null
+ * };
+ * const card = createFilterCard(filter);
+ * filterListItems.appendChild(card);
+ */
+function createFilterCard(filter) {
+  const card = document.createElement('div');
+  card.className = 'filter-card';
+  card.dataset.filterId = filter.id;
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', `Apply filter: ${filter.name}`);
+  
+  // Icon
+  const iconEl = document.createElement('div');
+  iconEl.className = 'filter-icon';
+  iconEl.textContent = filter.icon;
+  iconEl.setAttribute('aria-hidden', 'true');
+  
+  // Info container
+  const infoEl = document.createElement('div');
+  infoEl.className = 'filter-info';
+  
+  // Name
+  const nameEl = document.createElement('div');
+  nameEl.className = 'filter-name';
+  nameEl.textContent = filter.name; // Safe: uses textContent, not innerHTML
+  
+  // Timestamp (prefers lastUsedAt if available, falls back to createdAt)
+  const timestampEl = document.createElement('div');
+  timestampEl.className = 'filter-timestamp';
+  const displayTime = filter.lastUsedAt || filter.createdAt;
+  timestampEl.textContent = formatRelativeTime(displayTime);
+  
+  infoEl.appendChild(nameEl);
+  infoEl.appendChild(timestampEl);
+  
+  card.appendChild(iconEl);
+  card.appendChild(infoEl);
+  
+  return card;
+}
+
+/**
+ * Render all filters for a board into the filter list container.
+ * Clears existing list before rendering (idempotent).
+ * 
+ * @param {Array<Object>} filters - Array of filter objects from StorageService.getFilters()
+ * 
+ * @example
+ * const filters = await StorageService.getFilters('42');
+ * renderFilterList(filters);
+ */
+function renderFilterList(filters) {
+  const filterListItems = document.getElementById('filter-list-items');
+  
+  if (!filterListItems) {
+    console.error('[Popup] Filter list items container not found');
+    return;
+  }
+  
+  // Clear existing list (idempotent rendering)
+  filterListItems.innerHTML = '';
+  
+  // Render each filter
+  filters.forEach(filter => {
+    const card = createFilterCard(filter);
+    filterListItems.appendChild(card);
+  });
+  
+  console.log('[Popup] Rendered', filters.length, 'filter(s)');
+}
+
 /**
  * Initialize popup - Called when popup opens
  * Detects board context and shows appropriate state
@@ -766,7 +895,18 @@ async function initPopup() {
       cachedBoardContext = response.payload;
       console.log('[Popup] Board detected:', response.payload.boardId, 'in workspace:', response.payload.workspace);
       console.log('[Popup] Board context cached for save operations');
-      showEmptyState(response.payload);
+      
+      // Load filters and show appropriate state (Plan 05-01)
+      const filters = await StorageService.getFilters(response.payload.boardId);
+      
+      if (filters.length > 0) {
+        // Filters exist: show filter list
+        showFilterList(response.payload);
+      } else {
+        // No filters: show empty state
+        showEmptyState(response.payload);
+      }
+      
       logPerformance();
       
     } catch (messageError) {
@@ -1317,6 +1457,73 @@ function showEmptyState(boardContext) {
   } catch (error) {
     console.error('[Popup] Failed to show empty state:', error);
     showNonBoardState();
+  }
+}
+
+/**
+ * Show filter list state (user is on a board, filters exist).
+ * Loads filters from storage and renders them.
+ * 
+ * @param {Object} boardContext - Board context from content script
+ * @param {string} boardContext.boardId - Board ID (e.g., "42")
+ * @param {string} boardContext.workspace - Workspace name (e.g., "acme")
+ */
+async function showFilterList(boardContext) {
+  try {
+    // Verify boardContext structure
+    if (!boardContext || !boardContext.boardId || !boardContext.workspace) {
+      console.error('[Popup] Invalid board context:', boardContext);
+      showNonBoardState();
+      return;
+    }
+    
+    // Show board header
+    const boardHeader = document.getElementById('board-header');
+    const workspaceEl = document.getElementById('board-workspace');
+    const boardIdEl = document.getElementById('board-id');
+    
+    if (boardHeader && workspaceEl && boardIdEl) {
+      workspaceEl.textContent = boardContext.workspace;
+      boardIdEl.textContent = `Board #${boardContext.boardId}`;
+      boardHeader.classList.remove('hidden');
+    }
+    
+    // Show save form (always visible on boards for quick saves)
+    const saveForm = document.getElementById('save-filter-form');
+    if (saveForm) {
+      saveForm.classList.remove('hidden');
+      
+      // Reset form to default state
+      const nameInput = document.getElementById('filter-name-input');
+      if (nameInput) {
+        nameInput.value = '';
+        nameInput.classList.remove('invalid');
+        selectDefaultEmoji();
+        updateValidationUI(validateFilterName(''));
+      }
+    }
+    
+    // Load and render filters
+    const filters = await StorageService.getFilters(boardContext.boardId);
+    renderFilterList(filters);
+    
+    // Show filter list, hide states
+    const filterList = document.getElementById('filter-list');
+    const emptyState = document.getElementById('empty-state');
+    const nonBoardState = document.getElementById('non-board-state');
+    
+    if (filterList && emptyState && nonBoardState) {
+      filterList.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      nonBoardState.classList.add('hidden');
+    }
+    
+    console.log('[Popup] Filter list shown with', filters.length, 'filter(s)');
+    
+  } catch (error) {
+    console.error('[Popup] Failed to show filter list:', error);
+    showToast(ERROR_MESSAGES.STORAGE_READ_FAILED.message, true);
+    showEmptyState(boardContext); // Fallback: show empty state
   }
 }
 
