@@ -874,8 +874,15 @@ async function checkStorageQuota() {
  */
 async function getBoardContextWithTimeout(tabId, timeoutMs = 1000) {
   return Promise.race([
-    // Actual message send
-    chrome.tabs.sendMessage(tabId, { type: 'GET_BOARD_CONTEXT' }),
+    // Actual message send with error handling
+    (async () => {
+      try {
+        return await chrome.tabs.sendMessage(tabId, { type: 'GET_BOARD_CONTEXT' });
+      } catch (error) {
+        console.error('[Popup] chrome.tabs.sendMessage failed:', error.message);
+        // Content script not injected or tab closed
+        throw new Error(`Message send failed: ${error.message}`);\n      }
+    })(),
     
     // Timeout promise
     new Promise((_, reject) => 
@@ -1290,7 +1297,7 @@ async function initPopup() {
     // Unexpected error (tab query, etc.)
     console.error('[Popup] Initialization failed:', error);
     loadingState.classList.add('hidden');
-    showNonBoardState();
+    showErrorState('Failed to initialize extension. Please reload the page and try again.');
     PerformanceMonitor.end('popup:init'); // End even on error
     measureMemoryUsage();
   }
@@ -2191,18 +2198,6 @@ function setInitialFocus() {
 
 // Initialize popup when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-  // Setup input validation (Plan 04-03)
-  setupInputValidation();
-  
-  // Setup emoji picker interactions (Plan 04-01)
-  setupEmojiPicker();
-  
-  // Setup save button event listener (Plan 04-02)
-  setupSaveButton();
-  
-  // Setup keyboard shortcuts (Plan 07-01 Task 3)
-  setupKeyboardShortcuts();
-  
-  // Initialize popup (board detection)
-  initPopup();
-});
+  try {
+    console.log('[Popup] DOMContentLoaded - starting initialization');\n    \n    // Verify critical DOM elements exist
+    const requiredElements = [\n      'loading-state', 'non-board-state', 'empty-state', \n      'error-state', 'filter-list', 'filter-list-items',\n      'filter-name-input', 'save-filter-btn', 'emoji-picker'\n    ];\n    \n    const missingElements = requiredElements.filter(id => !document.getElementById(id));\n    \n    if (missingElements.length > 0) {\n      console.error('[Popup] Missing DOM elements:', missingElements);\n      const errorState = document.getElementById('error-state');\n      const errorMessage = document.getElementById('error-message');\n      if (errorState && errorMessage) {\n        errorMessage.textContent = 'Extension UI failed to load. Please reload.';\n        errorState.classList.remove('hidden');\n      }\n      return;\n    }\n    \n    // Setup input validation (Plan 04-03)\n    setupInputValidation();\n    \n    // Setup emoji picker interactions (Plan 04-01)\n    setupEmojiPicker();\n    \n    // Setup save button event listener (Plan 04-02)\n    setupSaveButton();\n    \n    // Setup keyboard shortcuts (Plan 07-01 Task 3)\n    setupKeyboardShortcuts();\n    \n    // Initialize popup (board detection)\n    initPopup();\n  } catch (error) {\n    console.error('[Popup] DOMContentLoaded failed:', error);\n    const errorState = document.getElementById('error-state');\n    const errorMessage = document.getElementById('error-message');\n    if (errorState && errorMessage) {\n      errorMessage.textContent = 'Extension initialization failed. Please reload.';\n      errorState.classList.remove('hidden');\n      document.getElementById('loading-state')?.classList.add('hidden');\n    }\n  }\n});
