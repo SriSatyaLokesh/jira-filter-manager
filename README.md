@@ -1,112 +1,135 @@
-# Jira-Filter-Manager
+# Jira Filter Manager
 
-[![CI](https://github.com/SriSatyaLokesh/jira-filter-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/SriSatyaLokesh/jira-filter-manager/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome-Extension-blue.svg)](https://chrome.google.com/webstore)
 
-**Save and restore Jira board filter states with one click. Zero friction, 100% local.**
+**Stop wasting time recreating the same Jira filters. Save them once, apply them instantly.**
 
-## Features ✨
+<div align="center">
+  <img src="icons/icon-128.png" alt="Jira Filter Manager" width="128" height="128">
+</div>
 
-- **Save Filters:** Capture current board filter state (sprint, assignee, labels, JQL)
-- **One-Click Apply:** Restore saved filter with single click
-- **Board-Isolated:** Filters saved per board, no cross-contamination
-- **Keyboard Accessible:** Full Tab/Enter/Escape navigation support (WCAG 2.1 AA)
-- **100% Local:** No API calls, no auth, no external servers
-- **Fast:** < 200ms popup load time, instant filter application
-- **Privacy-First:** All data stored locally in your browser
-- **Smart Storage:** Warns at 80% usage, blocks at 95% to prevent data loss
+---
 
-## Installation 📦
+## Why You Need This
 
-### From Chrome Web Store (Recommended)
-1. Visit [Chrome Web Store Link] (coming soon - v1.0 in review)
-2. Click "Add to Chrome"
-3. Navigate to any Jira board and click extension icon
+Tired of setting up the same Jira filters every time you switch boards? 
 
-### Manual Installation (Development)
-1. Download or clone this repository
-   ```bash
-   git clone https://github.com/SriSatyaLokesh/jira-filter-manager.git
-   ```
-2. Open Chrome → `chrome://extensions/`
-3. Enable "Developer mode" (top-right toggle)
-4. Click "Load unpacked"
-5. Select the extension directory
-6. Navigate to Jira board and click extension icon
+**Before:** Click sprint dropdown → Select current sprint → Choose assignee → Add labels → Apply filters (*repeat 10x daily*)
+
+**After:** Click extension → Click saved filter → Done ✨
+
+---
+
+## What It Does
+
+🎯 **Save Your Favorite Filters** - Capture any combination of sprints, assignees, labels, statuses, and custom JQL with one click
+
+⚡ **Apply Instantly** - Restore your saved filters with a single click - no more dropdown hunting
+
+📂 **Stay Organized** - Name your filters, add emoji icons, and organize by board
+
+🔒 **100% Private** - Everything stays on your computer. No servers, no tracking, no data collection
+
+⌨️ **Keyboard Friendly** - Navigate with Tab, Enter, and Escape keys for power users
+
+---
+
+## Get Started in 30 Seconds
+
+### Install from Chrome Web Store *(Coming Soon)*
+1. 🌐 Visit the [Chrome Web Store](https://chrome.google.com/webstore) (v1.0 in review)
+2. 🖱️ Click "Add to Chrome"
+3. ✅ Done! Go to any Jira board and click the extension icon
+
+### Install Manually (For Now)
+1. 📥 [Download the latest release](https://github.com/SriSatyaLokesh/jira-filter-manager/releases)
+2. 📂 Extract the ZIP file to a folder
+3. 🔧 Open Chrome and go to `chrome://extensions/`
+4. 🛠️ Turn on "Developer mode" (toggle in top-right corner)
+5. 📦 Click "Load unpacked" and select the extracted folder
+6. 🎉 Visit any Jira board and click the extension icon to start!
 
 ## Usage 🚀
 
 ### Save a Filter
-1. Navigate to Jira board
-2. Apply filters (sprint, assignee, labels, JQL, etc.)
-3. Click extension icon
-4. Enter filter name (e.g., "My Sprint", max 40 chars)
-5. Select emoji icon (optional)
-6. Click "Save Filter"
+1. How to Use
 
-### Apply a Filter
-1. Navigate to any Jira board (same board where filter was saved)
-2. Click extension icon
-3. Click saved filter → board instantly updates with saved state
-4. Popup auto-closes after navigation
+### 💾 Saving a Filter
 
-### Delete a Filter
-1. Open extension popup
-2. Hover over filter card
-3. Click delete icon (🗑️)
-4. Filter immediately removed
+1. 📍 Go to your Jira board and set up the filters you want (sprint, assignee, labels, etc.)
+2. 🔵 Click the extension icon in your Chrome toolbar
+3. ✏️ Give your filter a memorable name (like "My Current Sprint")
+4. 😀 Pick an emoji icon (optional, but fun!)
+5. 💾 Click "Save Filter"
 
-## Keyboard Shortcuts ⌨️
+**Done!** Your filter is saved and ready to use anytime.
 
-- **Tab:** Navigate between elements
-- **Enter:** Activate focused element (save, apply, delete)
-- **Escape:** Close popup
-- **Arrow keys:** Navigate filter list
-- **Delete:** Remove focused filter (when on filter card)
+---
 
-Focus states are WCAG 2.1 AA compliant with 3:1 contrast ratio.
+### ⚡ Using a Saved Filter
 
-## Technical Details 🔧
+1. 📍 Go to the same Jira board
+2. 🔵 Click the extension icon
+3. 🖱️ Click your saved filter
+4. ✨ Watch your board update instantly!
 
-### Architecture
-- **Technology:** Vanilla JavaScript (ES2022+), no framework
-- **Storage:** chrome.storage.local (5MB quota)
-- **Permissions:** Minimal (storage, activeTab, *.atlassian.net)
-- **Performance:** < 200ms load time, < 5MB memory
-- **Compatibility:** Chrome 88+, Edge, Brave, Opera
+The popup closes automatically, and you're back to work in under 2 seconds.
 
-### Supported Jira Boards
-- **Next-gen boards:** `/jira/software/c/projects/{project}/boards/{id}`
-- **Classic boards:** `/secure/RapidBoard.jspa?rapidView={id}`
-- **Direct links:** `/jira/software/projects/{project}/boards/{id}`
+---
 
-### What Gets Saved
-- Sprint selection
-- Assignee filters
-- Labels, priorities, issue types
-- Custom JQL queries
-- Status filters
-- Quick filters
+### 🗑️ Deleting a Filter
 
-**What's NOT saved:** Individual issue selections (pagination state)
+1. 🔵 Open the extension popup
+2. 🎯 Find the filter you want to remove
+3. 🗑️ Click the trash icon
+4. ✅ Filter deleted permanently
 
-## Privacy & Security 🔒
+---What Works
 
-- **Zero external network calls** - fully offline operation
-- **No Jira API access** - operates at browser URL layer only
-- **No authentication** - no tokens, cookies, or credentials stored
-- **Local-only data** - stored in chrome.storage.local on your device
-- **Open source** - full code available for audit
-- **No telemetry** - no analytics, tracking, or data collection
+### ✅ Filters You Can Save
+- 🏃 Sprint selections
+- 👤 Assignee filters  
+- 🏷️ Labels and priorities
+- 📊 Status filters
+- ⚙️ Issue types
+- 🔍 Custom JQL queries
+- ⚡ Quick filters
 
-### Permissions Explained
+### ✅ Supported Jira Boards
+- ✅ Jira Cloud (next-gen boards)
+- ✅ Jira Cloud (classic boards)
+- ❌ Jira Server/Data Center (*not supported*)
 
-| Permission | Why Needed |
-|-----------|-----------|
-| `storage` | Save filters to chrome.storage.local (5MB limit) |
-| `activeTab` | Read current tab URL and navigate to saved filter URLs |
-| `*.atlassian.net` | Detect board context on Jira Cloud pages only |
+### ✅ Works On These Browsers
+- ✅ Google Chrome
+- ✅ Microsoft Edge
+- ✅ Brave Browser
+- ✅ Opera Browser
+- ❌Your Privacy Matters 🔒
+
+**We take your privacy seriously. Here's our promise:**
+
+✅ **Everything stays on YOUR computer** - No cloud storage, no servers, nothing leaves your device
+
+✅ **No tracking or analytics** - We don't know who you are or how you use the extension
+
+✅ **No data collection** - We literally can't see your filters or Jira data
+
+✅ **No login required** - Works instantly without any account or authentication
+
+✅ **Open source** - The entire code is public. [Audit it yourself](https://github.com/SriSatyaLokesh/jira-filter-manager) if you don't believe us
+
+### What Permissions We Need (and Why)
+
+When you install, Chrome will ask for these permissions:
+
+| Permission | Why We Need It |
+|-----------|----------------|
+| 📦 **Storage** | To save your filters on your computer |
+| 🌐 **Access to Jira sites** | To read the Jira board URL and apply your saved filters |
+
+**That's it.** We don't ask for access to your browsing history, your cookies, or anything else.ira Cloud pages only |
 
 **We do NOT request:** `cookies`, `history`, `webRequest`, `tabs` (global), or `<all_urls>`
 
@@ -125,49 +148,7 @@ Focus states are WCAG 2.1 AA compliant with 3:1 contrast ratio.
 ### Project Structure
 ```
 jira-filter-manager/
-├── manifest.json          # Extension config (Manifest v3)
-├── popup.html             # Popup UI structure
-├── popup.css              # Styles (8px grid, modular type scale)
-├── popup.js               # UI logic, storage, state management
-├── content.js             # Board context extraction
-├── background.js          # Service worker (message router)
-└── icons/                 # Extension icons (16px, 48px, 128px)
-```
-
-### Local Development
-```bash
-# Clone repository
-git clone https://github.com/SriSatyaLokesh/jira-filter-manager.git
-cd jira-filter-manager
-
-# Load in Chrome
-1. chrome://extensions/
-2. Enable "Developer mode"
-3. "Load unpacked" → select directory
-
-# No build step required (vanilla JS)
-# Changes require extension reload via chrome://extensions/
-```
-
-### Testing
-```bash
-# Run Playwright E2E tests
-npm install
-npm test
-
-# Manual testing checklist
-- Save filter with/without query params
-- Apply filter navigation works
-- Delete filter removes it
-- Storage quota warnings at 80%
-- Keyboard navigation (Tab/Enter/Escape)
-- Classic board detection
-```
-
-## Troubleshooting 🔍
-
-### Extension icon doesn't appear
-- Ensure you're on a Jira board page (not backlog/roadmap)
+---nsure you're on a Jira board page (not backlog/roadmap)
 - Check URL contains `/boards/{id}` or `?rapidView={id}`
 - Extension only works on `*.atlassian.net` domains
 
@@ -211,218 +192,76 @@ npm test
 ## Contributing 🤝
 
 Contributions welcome! Please:
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
+1. Fork the reposi
 
-See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for detailed guidelines.
+### 🤔 The extension icon isn't showing up
+- Make sure you're on a Jira **board** page (not the backlog or roadmap)
+- The extension only works on Jira Cloud (`*.atlassian.net`)
 
-## License
+### 🤔 My filters aren't saving
+- You might have hit the storage limit (5MB)
+- Open the popup - you'll see a warning if you're running out of space
+- Delete some old filters you don't use anymore
 
-MIT License - see [LICENSE](LICENSE) file for details.
+### 🤔 The popup won't open
+- Go to `chrome://extensions/` and click the refresh icon (↻) on Jira Filter Manager
+- Try reloading the Jira page
 
-## Support
-
-- **Issues:** [GitHub Issues](https://github.com/SriSatyaLokesh/jira-filter-manager/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/SriSatyaLokesh/jira-filter-manager/discussions)
-- **Email:** [Your support email]
-
----
-
-**Made with ❤️ for Jira users tired of reconstructing filter views**
+### 🤔 Still having issues?
+[Open an issue on GitHub](https://github.com/SriSatyaLokesh/jira-filter-manager/issues) and we'll help you out!
 
 *Jira® is a registered trademark of Atlassian. This extension is not affiliated with or endorsed by Atlassian.*
 
 BoardDock is a **Manifest v3 Chrome Extension** with a client-side-only architecture:
+What's Coming Next
 
-```
-┌─────────────────┐
-│   Jira Board    │ ← User applies filters
-└────────┬────────┘
-         │
-    ┌────▼─────┐
-    │ Content  │ ← Extracts board ID and URL params
-    │ Script   │
-    └────┬─────┘
-         │
-    ┌────▼─────┐
-    │  Popup   │ ← User saves/applies filters
-    │    UI    │
-    └────┬─────┘
-         │
-    ┌────▼─────┐
-    │  Chrome  │ ← Stores filters per board
-    │ Storage  │
-    └──────────┘
-```
+We're constantly improving! Here's what's on the roadmap:
+
+**v1.1** *(Next Release)*
+- 🌙 Dark mode
+- 📁 Filter folders/groups
+- 🔄 Drag to reorder filters
+- 📤 Export/import your filters
+
+**v1.2** *(Future)*
+- 🦊 Firefox support
+- 🔗 Share filters with teammates
+- ⌨️ Custom keyboard shortcuts
+- 🎯 Apply filters across multiple boards
+
+Have an idea? [Suggest a feature!](https://github.com/SriSatyaLokesh/jira-filter-manager/issues
 
 ### Components
 
 - **`manifest.json`** — Extension configuration (Manifest v3)
 - **`background.js`** — Lightweight service worker for message passing
-- **`content.js`** — Runs on Jira pages, extracts board ID from URL
-- **`popup.html/js/css`** — UI for managing filters (vanilla JS/CSS)
+---
 
-### How It Works
+## Help & Support
 
-**Save Flow:**
-1. Content script extracts board ID from URL (`/boards/123`)
-2. Popup captures query parameters (`?sprint=456&assignee=user`)
-3. Data stored in `chrome.storage.local` keyed by board
+💬 **Questions?** [Ask in Discussions](https://github.com/SriSatyaLokesh/jira-filter-manager/discussions)
 
-**Apply Flow:**
-1. User clicks saved filter in popup
-2. Extension constructs full URL: `baseUrl + savedParams`
-3. `chrome.tabs.update()` navigates to new URL
-4. Jira's React SPA detects URL change and re-renders board
+🐛 **Found a bug?** [Report it here](https://github.com/SriSatyaLokesh/jira-filter-manager/issues)
 
-**Key Insight:** Jira is a React SPA where URL changes trigger full board re-renders. BoardDock exploits this by manipulating URLs—no Jira API needed.
+💡 **Have an idea?** [Suggest a feature](https://github.com/SriSatyaLokesh/jira-filter-manager/issues)
+
+👨‍💻 **Want to contribute?** Check out our [Contributing Guide](CONTRIBUTING.md)
 
 ---
 
+## License
+
+This project is open source under the [MIT License](LICENSE). Free to use, modify, and share!
 ## 🛠️ Development
 
 ### Tech Stack
 
 - **Language**: Vanilla JavaScript (ES6+)
 - **Styling**: Vanilla CSS
-- **Build**: TBD (post-research phase)
-- **Testing**: Manual testing + Chrome Extension APIs
-
-### Project Structure
-
-```
-jira-filter-manager/
-├── manifest.json           # Extension manifest (Manifest v3)
-├── background.js           # Service worker
-├── content.js              # Content script (Jira page detector)
-├── popup.html              # Popup UI
-├── popup.js                # Popup logic
-├── popup.css               # Popup styles
-├── .github/
-│   ├── docs/
-│   │   ├── PRD.md          # Product requirements
-│   │   ├── TRD.md          # Technical requirements
-│   │   └── ARCHITECTURE.md # Architecture overview
-│   └── copilot-instructions.md  # AI agent guidance
-└── README.md
-```
-
-### Storage Schema
-
-```js
-{
-  "board_123": {
-    "filters": [
-      {
-        "id": "uuid-v4",
-        "name": "Current Sprint",
-        "icon": "🚀",
-        "queryParams": "sprint=456&assignee=currentUser()",
-        "timestamp": 1709000000000
-      }
-    ]
-  }
-}
-```
-
-### Running Locally
-
-1. Make code changes
-2. Go to `chrome://extensions/`
-3. Click the refresh icon ↻ on the BoardDock extension
-4. Test changes on a Jira board
-
-### Contributing
-
-Contributions welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Follow the [GSD framework](https://github.com/SriSatyaLokesh/jira-filter-manager/tree/main/.github/instructions) for structured development
-4. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-5. Push to the branch (`git push origin feature/amazing-feature`)
-6. Open a Pull Request
-
----
-
-## 🔒 Privacy
-
-- **No data leaves your browser** — All filters stored in `chrome.storage.local`
-- **No tracking** — BoardDock does not collect analytics or telemetry
-- **No permissions abuse** — Extension only accesses Jira URLs (`*.atlassian.net`)
-- **Open source** — Audit the code yourself
-
----
-
-## 🐛 Known Limitations
-
-- **Jira Cloud only** — Does not support Jira Server/Data Center
-- **URL-dependent** — Relies on Jira's URL structure (may break if Atlassian changes it)
-- **No metadata** — Cannot fetch sprint names or user display names (stores raw params)
-- **Storage limit** — Chrome's `storage.local` has a 5MB quota
-
----
-
-## 🗺️ Roadmap
-
-### Phase 1: Foundation ✅
-- Chrome extension scaffold
-- Basic save/apply functionality
-
-### Phase 2: Core Features (In Progress)
-- Filter CRUD operations
-- Icon picker
-- Storage management
-
-### Phase 3: Polish
-- Error handling
-- Edge case coverage
-- UI/UX improvements
-
-### Phase 4: Advanced Features
-- Export/import filters
-- Filter sharing (JSON export)
-- Usage analytics (local only)
-
----
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) for details
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for:
-- Setting up your development environment
-- Code standards and best practices
-- Pull request process
-- Testing guidelines
-
-Found a bug? Have a feature request? Open an [issue](https://github.com/SriSatyaLokesh/jira-filter-manager/issues)!
-
----
-
-## 🙏 Acknowledgments
-
-Built with the [GSD (Get Stuff Done) framework](https://github.com/affaan-m/everything-claude-code) for structured AI-assisted development.
-
----
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/SriSatyaLokesh/jira-filter-manager/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/SriSatyaLokesh/jira-filter-manager/discussions)
-- **Documentation**: [GitHub Wiki](https://github.com/SriSatyaLokesh/jira-filter-manager/wiki)
-
----
-
-**Made with ❤️ for Jira users who value their time**
-
 <div align="center">
-  <sub>Made with ❤️ for Jira users tired of filter fatigue</sub>
-</div>
+
+**Made with ❤️ for Jira users who are tired of filter fatigue**
+
+*Jira® is a registered trademark of Atlassian. This extension is not affiliated with or endorsed by Atlassian.*
+
+⭐ **Like this extension?** Star us on [GitHub](https://github.com/SriSatyaLokesh/jira-filter-manager)!
