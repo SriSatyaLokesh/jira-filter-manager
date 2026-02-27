@@ -18,6 +18,46 @@
       </div>
     </div>
     
+    <!-- Save Filter Form (shown when on a board) -->
+    <div id="save-filter-form" class="save-form hidden">
+      <div class="form-row">
+        <input 
+          type="text" 
+          id="filter-name-input" 
+          placeholder="Filter name (e.g., My Sprint)" 
+          maxlength="40"
+          autocomplete="off"
+          aria-label="Filter name"
+        />
+      </div>
+      <div class="form-row emoji-row">
+        <label class="emoji-label" for="emoji-picker">Icon</label>
+        <div id="emoji-picker" class="emoji-picker" role="radiogroup" aria-label="Select filter icon">
+          <button type="button" class="emoji-btn selected" data-emoji="🔖" aria-label="Bookmark" role="radio" aria-checked="true">🔖</button>
+          <button type="button" class="emoji-btn" data-emoji="🚀" aria-label="Rocket" role="radio" aria-checked="false">🚀</button>
+          <button type="button" class="emoji-btn" data-emoji="🎯" aria-label="Target" role="radio" aria-checked="false">🎯</button>
+          <button type="button" class="emoji-btn" data-emoji="⭐" aria-label="Star" role="radio" aria-checked="false">⭐</button>
+          <button type="button" class="emoji-btn" data-emoji="📌" aria-label="Pin" role="radio" aria-checked="false">📌</button>
+          <button type="button" class="emoji-btn" data-emoji="🔥" aria-label="Fire" role="radio" aria-checked="false">🔥</button>
+          <button type="button" class="emoji-btn" data-emoji="💡" aria-label="Lightbulb" role="radio" aria-checked="false">💡</button>
+          <button type="button" class="emoji-btn" data-emoji="✅" aria-label="Check" role="radio" aria-checked="false">✅</button>
+          <button type="button" class="emoji-btn" data-emoji="⚡" aria-label="Lightning" role="radio" aria-checked="false">⚡</button>
+          <button type="button" class="emoji-btn" data-emoji="🎨" aria-label="Palette" role="radio" aria-checked="false">🎨</button>
+          <button type="button" class="emoji-btn" data-emoji="📊" aria-label="Chart" role="radio" aria-checked="false">📊</button>
+          <button type="button" class="emoji-btn" data-emoji="🏁" aria-label="Flag" role="radio" aria-checked="false">🏁</button>
+          <button type="button" class="emoji-btn" data-emoji="💻" aria-label="Laptop" role="radio" aria-checked="false">💻</button>
+          <button type="button" class="emoji-btn" data-emoji="🔧" aria-label="Wrench" role="radio" aria-checked="false">🔧</button>
+          <button type="button" class="emoji-btn" data-emoji="📝" aria-label="Memo" role="radio" aria-checked="false">📝</button>
+          <button type="button" class="emoji-btn" data-emoji="🎪" aria-label="Circus" role="radio" aria-checked="false">🎪</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="save-filter-btn" class="btn-primary" disabled aria-label="Save Filter (disabled - enter a name)">
+          💾 Save Filter
+        </button>
+      </div>
+    </div>
+    
     <!-- Loading State (shown on initial popup open) -->
     <div id="loading-state" class="state">
       <div class="state-content">

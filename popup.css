@@ -166,6 +166,164 @@ body {
   letter-spacing: var(--letter-spacing-wide);
 }
 
+/* ============================================== */
+/* Save Filter Form Styles */
+/* ============================================== */
+
+.save-form {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  animation: fadeIn 0.3s var(--ease-smooth);
+}
+
+.save-form.hidden {
+  display: none;
+}
+
+.form-row {
+  margin-bottom: 12px;
+}
+
+.form-row:last-child {
+  margin-bottom: 0;
+}
+
+.emoji-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.emoji-label {
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* Filter Name Input */
+#filter-name-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  transition: all var(--duration-fast) var(--ease-smooth);
+  outline: none;
+}
+
+#filter-name-input::placeholder {
+  color: var(--text-hint);
+}
+
+#filter-name-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(91, 111, 216, 0.1);
+}
+
+#filter-name-input:hover:not(:focus) {
+  border-color: var(--accent-light);
+}
+
+/* Emoji Picker */
+.emoji-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.emoji-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--bg-primary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-smooth);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.emoji-btn:hover {
+  background: var(--accent-subtle);
+  transform: scale(1.1);
+}
+
+.emoji-btn:active {
+  transform: scale(0.95);
+}
+
+.emoji-btn.selected {
+  border-color: var(--accent-primary);
+  background: var(--accent-subtle);
+  box-shadow: 0 0 0 2px rgba(91, 111, 216, 0.15);
+}
+
+.emoji-btn:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Save Button */
+.form-actions {
+  margin-top: 12px;
+}
+
+.btn-primary {
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent-primary);
+  color: white;
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-body);
+  letter-spacing: var(--letter-spacing-normal);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-smooth);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-light);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--accent-primary);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
 /* State Container (show/hide logic with transitions) */
 .state {
   display: block;

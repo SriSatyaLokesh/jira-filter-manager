@@ -231,6 +231,9 @@ const ERROR_MESSAGES = {
 // Performance measurement (UI-01 target: < 200ms)
 const perfStart = performance.now();
 
+// Module-level state for emoji selection
+let selectedEmoji = '🔖'; // Default emoji
+
 // State Elements
 const loadingState = document.getElementById('loading-state');
 const nonBoardState = document.getElementById('non-board-state');
@@ -798,6 +801,65 @@ function logPerformance() {
 }
 
 /**
+ * ============================================================================
+ * EMOJI PICKER LOGIC (Plan 04-01)
+ * ============================================================================
+ */
+
+/**
+ * Select default emoji (🔖 bookmark).
+ * Called when form is shown or reset.
+ */
+function selectDefaultEmoji() {
+  const emojiButtons = document.querySelectorAll('.emoji-btn');
+  emojiButtons.forEach(btn => {
+    const isDefault = btn.dataset.emoji === '🔖';
+    btn.classList.toggle('selected', isDefault);
+    btn.setAttribute('aria-checked', isDefault ? 'true' : 'false');
+  });
+  selectedEmoji = '🔖';
+  console.log('[Emoji] Default emoji selected: 🔖');
+}
+
+/**
+ * Setup emoji picker event listeners.
+ * Allows user to select one emoji at a time.
+ */
+function setupEmojiPicker() {
+  const emojiButtons = document.querySelectorAll('.emoji-btn');
+  
+  if (emojiButtons.length === 0) {
+    console.warn('[Emoji] No emoji buttons found');
+    return;
+  }
+  
+  emojiButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Deselect all emojis
+      emojiButtons.forEach(b => {
+        b.classList.remove('selected');
+        b.setAttribute('aria-checked', 'false');
+      });
+      
+      // Select clicked emoji
+      btn.classList.add('selected');
+      btn.setAttribute('aria-checked', 'true');
+      selectedEmoji = btn.dataset.emoji;
+      
+      console.log('[Emoji] Selected:', selectedEmoji);
+    });
+  });
+  
+  console.log('[Emoji] Emoji picker initialized with', emojiButtons.length, 'emojis');
+}
+
+/**
+ * ============================================================================
+ * STATE MANAGEMENT (Phase 2 + Plan 04-01 enhancements)
+ * ============================================================================
+ */
+
+/**
  * Show non-board state (user is not on a Jira board)
  */
 function showNonBoardState() {
@@ -816,6 +878,12 @@ function showNonBoardState() {
     const boardHeader = document.getElementById('board-header');
     if (boardHeader) {
       boardHeader.classList.add('hidden');
+    }
+    
+    // Hide save form when not on board (Plan 04-01)
+    const saveForm = document.getElementById('save-filter-form');
+    if (saveForm) {
+      saveForm.classList.add('hidden');
     }
   } catch (error) {
     console.error('[Popup] Failed to show non-board state:', error);
@@ -861,12 +929,35 @@ function showEmptyState(boardContext) {
       console.warn('[Popup] Board header elements not found');
     }
     
+    // Show save filter form and reset to default state (Plan 04-01)
+    const saveForm = document.getElementById('save-filter-form');
+    const nameInput = document.getElementById('filter-name-input');
+    
+    if (saveForm && nameInput) {
+      saveForm.classList.remove('hidden');
+      
+      // Reset form to default state
+      nameInput.value = '';
+      selectDefaultEmoji();
+      
+      // Save button should be disabled (empty input)
+      const saveBtn = document.getElementById('save-filter-btn');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.setAttribute('aria-label', 'Save Filter (disabled - enter a name)');
+      }
+      
+      console.log('[Popup] Save form visible and reset to default state');
+    } else {
+      console.warn('[Popup] Save form elements not found');
+    }
+    
     console.log('[Popup] On board:', boardContext.boardId, 'in workspace:', boardContext.workspace);
     
-    // Phase 1: Just show empty state
-    // Phase 2+: Check if filters exist in storage for this boardId
+    // Phase 4: Show save form with empty state
+    // Phase 5+: Check if filters exist in storage for this boardId
     //   - If filters exist: show filterList instead of emptyState
-    //   - If no filters: show emptyState (current behavior)
+    //   - If no filters: show emptyState + save form (current behavior)
   } catch (error) {
     console.error('[Popup] Failed to show empty state:', error);
     showNonBoardState();
@@ -874,4 +965,10 @@ function showEmptyState(boardContext) {
 }
 
 // Initialize popup when DOM is ready
-document.addEventListener('DOMContentLoaded', initPopup);
+document.addEventListener('DOMContentLoaded', () => {
+  // Setup emoji picker interactions (Plan 04-01)
+  setupEmojiPicker();
+  
+  // Initialize popup (board detection)
+  initPopup();
+});
