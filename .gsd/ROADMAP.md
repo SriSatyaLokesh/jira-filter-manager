@@ -219,9 +219,29 @@ Delivers a production-grade Chrome Extension for saving and restoring Jira board
 - [ ] lastUsedAt timestamp updates on apply
 - [ ] Tab navigation failures handled gracefully (keep popup open)
 
-**Estimated Plans:** 2
-- 06-01-PLAN: Filter Application Logic
-- 06-02-PLAN: Tab Navigation & Timestamp Tracking
+**Status:** Planning Complete (2026-02-27)
+
+**Estimated Plans:** 2  
+**Actual Plans:** 2 (06-01, 06-02)
+- 06-01-PLAN: Filter Click Handling & URL Construction (6 tasks)
+- 06-02-PLAN: Tab Navigation & Timestamp Tracking (6 tasks)
+
+**Deliverables:**
+- Click handler on filter cards with highlight animation
+- `applyFilter(filter, boardId)` function with URL construction
+- Tab navigation via `chrome.tabs.update()`
+- `lastUsedAt` timestamp tracking  
+- Popup auto-close after successful navigation
+- Error handling for navigation failures (ERR-05)
+- ~80 lines CSS (.applying animation)
+- ~220 lines JS (apply logic + navigation)
+
+**Wave Structure:**
+- Wave 1: Plans 06-01, 06-02 (sequential - 06-02 depends on 06-01)
+
+**Planning Complete:** February 27, 2026  
+**Estimated Execution Time:** 55-75 minutes (~1 hour)  
+**Core Workflow:** Save → View → Apply → Delete (fully functional after execution)
 
 ---
 
