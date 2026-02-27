@@ -232,6 +232,45 @@ body {
   border-color: var(--accent-light);
 }
 
+#filter-name-input.invalid {
+  border-color: #ef4444; /* Red border for invalid */
+}
+
+/* Input Feedback (Character Counter & Validation Error) */
+.input-feedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  min-height: 18px; /* Prevent layout shift */
+}
+
+.char-counter {
+  font-size: 12px;
+  color: var(--text-hint);
+  font-weight: var(--font-weight-medium);
+  transition: color var(--duration-fast) var(--ease-smooth);
+  margin-left: auto; /* Right align */
+}
+
+.char-counter.warning {
+  color: #f59e0b; /* Amber warning */
+}
+
+.char-counter.error {
+  color: #ef4444; /* Red error */
+}
+
+.validation-error {
+  font-size: 12px;
+  color: #ef4444;
+  font-weight: var(--font-weight-medium);
+}
+
+.validation-error.hidden {
+  display: none;
+}
+
 /* Emoji Picker */
 .emoji-picker {
   display: flex;

@@ -808,6 +808,140 @@ function logPerformance() {
 
 /**
  * ============================================================================
+ * INPUT VALIDATION (Plan 04-03)
+ * ============================================================================
+ */
+
+/**
+ * Validation rules for filter name.
+ * 
+ * Rules:
+ * 1. Required (trimmed name not empty)
+ * 2. Max 40 characters after trim
+ * 
+ * @param {string} name - Raw input value
+ * @returns {Object} { valid: boolean, error: string|null, trimmed: string, length: number }
+ */
+function validateFilterName(name) {
+  const trimmed = name.trim();
+  const length = trimmed.length;
+  
+  // Rule 1: Required
+  if (length === 0) {
+    return {
+      valid: false,
+      error: null, // Don't show error for empty (just disable button)
+      trimmed,
+      length: 0
+    };
+  }
+  
+  // Rule 2: Max length (failsafe - maxlength=40 should prevent this)
+  if (length > 40) {
+    return {
+      valid: false,
+      error: 'Name too long (max 40 characters)',
+      trimmed,
+      length
+    };
+  }
+  
+  // Valid
+  return {
+    valid: true,
+    error: null,
+    trimmed,
+    length
+  };
+}
+
+/**
+ * Update UI based on validation result.
+ * Updates: character counter, error message, save button state, input border.
+ * 
+ * @param {Object} validation - Result from validateFilterName()
+ */
+function updateValidationUI(validation) {
+  const charCounter = document.getElementById('char-counter');
+  const errorEl = document.getElementById('validation-error');
+  const saveBtn = document.getElementById('save-filter-btn');
+  const nameInput = document.getElementById('filter-name-input');
+  
+  if (!charCounter || !errorEl || !saveBtn) {
+    console.error('[Validation] UI elements not found');
+    return;
+  }
+  
+  // Update character counter
+  charCounter.textContent = `${validation.length}/40`;
+  
+  // Color coding
+  charCounter.classList.remove('warning', 'error');
+  if (validation.length >= 38 && validation.length <= 40) {
+    charCounter.classList.add('warning');
+  }
+  if (validation.length > 40) {
+    charCounter.classList.add('error');
+  }
+  
+  // Update error message
+  if (validation.error) {
+    errorEl.textContent = validation.error;
+    errorEl.classList.remove('hidden');
+  } else {
+    errorEl.classList.add('hidden');
+  }
+  
+  // Update input border color
+  if (nameInput) {
+    if (validation.error) {
+      nameInput.classList.add('invalid');
+    } else {
+      nameInput.classList.remove('invalid');
+    }
+  }
+  
+  // Update save button state
+  saveBtn.disabled = !validation.valid;
+  
+  // Accessibility: Update button aria-label
+  if (!validation.valid) {
+    if (validation.length === 0) {
+      saveBtn.setAttribute('aria-label', 'Save Filter (disabled - enter a name)');
+    } else {
+      saveBtn.setAttribute('aria-label', 'Save Filter (disabled - name too long)');
+    }
+  } else {
+    saveBtn.setAttribute('aria-label', 'Save Filter');
+  }
+}
+
+/**
+ * Setup input validation event listener.
+ * Validates on every keystroke (input event).
+ */
+function setupInputValidation() {
+  const nameInput = document.getElementById('filter-name-input');
+  
+  if (!nameInput) {
+    console.error('[Validation] Name input not found');
+    return;
+  }
+  
+  // Handle both typing and paste (input event covers both)
+  nameInput.addEventListener('input', () => {
+    const validation = validateFilterName(nameInput.value);
+    updateValidationUI(validation);
+  });
+  
+  // Initial validation (empty state)
+  updateValidationUI(validateFilterName(''));
+  
+  console.log('[Validation] Input validation initialized');
+}
+
+/**
+ * ============================================================================
  * SAVE FILTER FLOW (Plan 04-02)
  * ============================================================================
  */
@@ -864,13 +998,15 @@ async function handleSaveFilter() {
   console.log('[Save] Starting save filter flow');
   
   const nameInput = document.getElementById('filter-name-input');
-  const filterName = nameInput.value.trim();
+  const validation = validateFilterName(nameInput.value);
   
-  // Basic check (full validation in 04-03)
-  if (!filterName) {
-    console.warn('[Save] Filter name is empty');
+  // Double-check validation (button should be disabled if invalid)
+  if (!validation.valid) {
+    console.warn('[Save] Save attempted with invalid name');
     return;
   }
+  
+  const filterName = validation.trimmed; // Use trimmed name
   
   try {
     // Get current board context
@@ -936,17 +1072,14 @@ function handleSaveSuccess() {
   const nameInput = document.getElementById('filter-name-input');
   if (nameInput) {
     nameInput.value = '';
+    nameInput.classList.remove('invalid'); // Reset border color (Plan 04-03)
   }
+  
+  // Reset validation UI (Plan 04-03)
+  updateValidationUI(validateFilterName(''));
   
   // Reset emoji to default
   selectDefaultEmoji();
-  
-  // Disable save button (empty input)
-  const saveBtn = document.getElementById('save-filter-btn');
-  if (saveBtn) {
-    saveBtn.disabled = true;
-    saveBtn.setAttribute('aria-label', 'Save Filter (disabled - enter a name)');
-  }
   
   // Show success toast
   showSuccessToast('Filter saved! 🎉');
@@ -1164,14 +1297,11 @@ function showEmptyState(boardContext) {
       
       // Reset form to default state
       nameInput.value = '';
+      nameInput.classList.remove('invalid');
       selectDefaultEmoji();
       
-      // Save button should be disabled (empty input)
-      const saveBtn = document.getElementById('save-filter-btn');
-      if (saveBtn) {
-        saveBtn.disabled = true;
-        saveBtn.setAttribute('aria-label', 'Save Filter (disabled - enter a name)');
-      }
+      // Reset validation UI (Plan 04-03)
+      updateValidationUI(validateFilterName(''));
       
       console.log('[Popup] Save form visible and reset to default state');
     } else {
@@ -1192,6 +1322,9 @@ function showEmptyState(boardContext) {
 
 // Initialize popup when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
+  // Setup input validation (Plan 04-03)
+  setupInputValidation();
+  
   // Setup emoji picker interactions (Plan 04-01)
   setupEmojiPicker();
   
