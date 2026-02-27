@@ -1694,8 +1694,19 @@ async function showFilterList(boardContext) {
 }
 
 /**
- * Apply a saved filter by navigating to its URL (Plan 06-01).
- * URL construction only - navigation happens in Plan 06-02.
+ * Apply a saved filter by navigating the active tab to its stored URL.
+ * 
+ * Flow:
+ * 1. Construct target URL (baseUrl + queryParams)
+ * 2. Get active tab
+ * 3. Navigate tab to target URL (chrome.tabs.update)
+ * 4. Update lastUsedAt timestamp (fire-and-forget)
+ * 5. Close popup after 50ms delay
+ *
+ * Error handling:
+ * - No active tab: Show error toast, keep popup open
+ * - Navigation failure: Show error toast, remove .applying class, keep popup open
+ * - Timestamp update failure: Non-critical, logged as warning
  *
  * @param {Object} filter - Filter object from storage
  * @param {string} filter.baseUrl - Board base URL
@@ -1713,6 +1724,7 @@ async function showFilterList(boardContext) {
  *   name: 'My Sprint'
  * };
  * await applyFilter(filter, '42');
+ * // Result: Active tab navigates to saved URL, popup closes, timestamp updates
  */
 async function applyFilter(filter, boardId) {
   const startTime = performance.now();
