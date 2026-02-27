@@ -1034,6 +1034,34 @@ a:focus-visible {
   }
 }
 
+/* ============================================== */
+/* GPU Acceleration (Plan 07-02 Task 5) */
+/* ============================================== */
+
+/**
+ * Frequently animated elements get will-change hint.
+ * Creates GPU layer for smoother animations.
+ * Don't overuse - consumes memory per layer.
+ * 
+ * Only use transform and opacity for animations (GPU-accelerated).
+ * Avoid: top, left, width, height (CPU reflow).
+ */
+
+.filter-card {
+  will-change: transform;
+  /* Enables GPU compositing for hover/apply animations */
+}
+
+.filter-card.deleting {
+  will-change: transform, opacity;
+  /* Hint: both properties will animate during delete */
+}
+
+.toast {
+  will-change: transform, opacity;
+  /* Slide-in animation uses both properties */
+}
+
 /* Theme Support Preparation (for Phase 7) */
 @media (prefers-color-scheme: dark) {
   /* Dark mode variables will be added in Phase 7 */

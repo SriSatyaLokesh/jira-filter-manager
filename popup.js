@@ -237,6 +237,104 @@ const ERROR_MESSAGES = {
 // Performance measurement (UI-01 target: < 200ms)
 const perfStart = performance.now();
 
+/* ============================================== */
+/* Performance Measurement (Plan 07-02) */
+/* ============================================== */
+
+/**
+ * Performance measurement utilities.
+ * Measures critical path timings and reports if exceeds targets.
+ * 
+ * Targets:
+ * - Popup time-to-interactive: < 200ms
+ * - Board context detection: < 50ms
+ * - Storage read: < 30ms
+ * - Filter apply: < 100ms
+ */
+const PerformanceMonitor = {
+  marks: new Map(),
+  
+  /**
+   * Start measuring an operation.
+   * @param {string} name - Operation name (e.g., 'popup:init')
+   */
+  start(name) {
+    this.marks.set(name, performance.now());
+  },
+  
+  /**
+   * End measuring and log if exceeds target.
+   * @param {string} name - Operation name
+   * @param {number} targetMs - Target time in milliseconds
+   * @returns {number} Duration in milliseconds
+   */
+  end(name, targetMs = null) {
+    const startTime = this.marks.get(name);
+    if (!startTime) {
+      console.warn(`[Perf] No start mark found for: ${name}`);
+      return 0;
+    }
+    
+    const duration = performance.now() - startTime;
+    this.marks.delete(name);
+    
+    // Log if exceeds target or always log in dev mode
+    const exceeds = targetMs && duration > targetMs;
+    const emoji = exceeds ? '⚠️' : '✓';
+    const status = exceeds ? 'SLOW' : 'OK';
+    
+    if (exceeds || true) { // Remove "|| true" in production
+      console.log(
+        `[Perf] ${emoji} ${name}: ${duration.toFixed(2)}ms ` +
+        `${targetMs ? `(target: ${targetMs}ms) ${status}` : ''}`
+      );
+    }
+    
+    return duration;
+  },
+  
+  /**
+   * Measure popup time-to-interactive.
+   * Called from DOMContentLoaded to page fully interactive.
+   */
+  measureTimeToInteractive() {
+    const navStart = performance.timing.navigationStart;
+    const now = performance.now();
+    const tti = now; // Simplified: DOMContentLoaded + render time
+    
+    console.log(`[Perf] ✓ Time to Interactive: ${tti.toFixed(2)}ms (target: 200ms)`);
+    
+    if (tti > 200) {
+      console.warn('[Perf] ⚠️ Popup TTI exceeds 200ms target');
+    }
+  },
+};
+
+/**
+ * Measure and log memory usage (Plan 07-02 Task 6).
+ * Requirement PERF-05: Memory footprint < 5MB.
+ * 
+ * Uses performance.memory API (Chromium only).
+ */
+function measureMemoryUsage() {
+  if (!performance.memory) {
+    console.log('[Memory] performance.memory API not available');
+    return;
+  }
+  
+  const usedMB = (performance.memory.usedJSHeapSize / 1024 / 1024).toFixed(2);
+  const totalMB = (performance.memory.totalJSHeapSize / 1024 / 1024).toFixed(2);
+  const limitMB = (performance.memory.jsHeapSizeLimit / 1024 / 1024).toFixed(2);
+  
+  console.log(
+    `[Memory] Used: ${usedMB}MB / Total: ${totalMB}MB / Limit: ${limitMB}MB`
+  );
+  
+  if (usedMB > 5) {
+    console.warn('[Memory] ⚠️ Memory usage exceeds 5MB target');
+  }
+}
+
 // Module-level state for emoji selection (Plan 04-01)
 let selectedEmoji = '🔖'; // Default emoji
 
@@ -349,9 +447,12 @@ const filterList = document.getElementById('filter-list');
  * @see Schema documentation above (lines 35-174)
  */
 const StorageService = {
+  // In-memory cache (lifetime: single popup open) - Plan 07-02 Task 3
+  cache: new Map(),
+  
   /**
-   * Get all filters for a specific board.
-   * Returns empty array if board has no filters or doesn't exist.
+   * Get all filters for a specific board with caching.
+   * Cache lifetime: single popup session (popup closes = cache cleared).
    * 
    * @param {string} boardId - Jira board ID (e.g., "42")
    * @returns {Promise<Array<Object>>} Array of filter objects, ordered by creation (newest first)
@@ -371,9 +472,21 @@ const StorageService = {
     // Test: getFilters('42') with 3 filters → [filter1, filter2, filter3]
     // Test: getFilters('99') when only '42' has filters → []
     
+    // Check cache first (Plan 07-02 Task 3)
+    if (this.cache.has(boardId)) {
+      console.log(`[Storage] Cache HIT for board ${boardId}`);
+      return this.cache.get(boardId);
+    }
+    
     try {
       const data = await chrome.storage.local.get('filters');
-      return data.filters?.[boardId] ?? [];
+      const filters = data.filters?.[boardId] ?? [];
+      
+      // Cache result (Plan 07-02 Task 3)
+      this.cache.set(boardId, filters);
+      console.log(`[Storage] Cache MISS for board ${boardId} - ${filters.length} filters loaded`);
+      
+      return filters;
     } catch (error) {
       console.error('[StorageService] getFilters failed:', {
         boardId,
@@ -451,6 +564,10 @@ const StorageService = {
       
       await chrome.storage.local.set({ filters });
       
+      // Invalidate cache (Plan 07-02 Task 3)
+      this.cache.delete(boardId);
+      console.log(`[Storage] Cache invalidated for board ${boardId}`);
+      
       const duration = performance.now() - startTime;
       if (duration > 100) {
         console.warn('[StorageService] saveFilter slow:', {
@@ -518,6 +635,9 @@ const StorageService = {
       filters[boardId] = filters[boardId].filter(f => f.id !== filterId);
       
       await chrome.storage.local.set({ filters });
+      
+      // Invalidate cache (Plan 07-02 Task 3)
+      this.cache.delete(boardId);
     } catch (error) {
       console.error('[StorageService] deleteFilter failed:', {
         boardId,
@@ -571,6 +691,9 @@ const StorageService = {
       if (filter) {
         filter.lastUsedAt = Date.now();
         await chrome.storage.local.set({ filters });
+        
+        // Invalidate cache (Plan 07-02 Task 3)
+        this.cache.delete(boardId);
       }
     } catch (error) {
       console.error('[StorageService] markUsed failed:', {
@@ -884,7 +1007,8 @@ function createFilterCard(filter) {
 }
 
 /**
- * Render all filters for a board into the filter list container.
+ * Render all filters for a board into the filter list container with batched DOM updates (Plan 07-02 Task 4).
+ * Uses DocumentFragment to minimize reflows.
  * Clears existing list before rendering (idempotent).
  * 
  * @param {Array<Object>} filters - Array of filter objects from StorageService.getFilters()
@@ -904,6 +1028,9 @@ function renderFilterList(filters) {
   // Clear existing list (idempotent rendering)
   filterListItems.innerHTML = '';
   
+  // Batch DOM updates with DocumentFragment (Plan 07-02 Task 4)
+  const fragment = document.createDocumentFragment();
+  
   // Render each filter
   filters.forEach(filter => {
     const card = createFilterCard(filter);
@@ -922,10 +1049,13 @@ function renderFilterList(filters) {
       });
     }
     
-    filterListItems.appendChild(card);
+    fragment.appendChild(card);
   });
   
-  console.log('[Popup] Rendered', filters.length, 'filter(s)');
+  // Single DOM update (1 reflow instead of N reflows)
+  filterListItems.appendChild(fragment);
+  
+  console.log(`[UI] Rendered ${filters.length} filters (batched)`);
 }
 
 /**
@@ -992,6 +1122,8 @@ function setupScrollObserver() {
  * Detects board context and shows appropriate state
  */
 async function initPopup() {
+  PerformanceMonitor.start('popup:init');
+  
   try {
     // Step 1: Get active tab
     const [tab] = await chrome.tabs.query({ 
@@ -1003,20 +1135,27 @@ async function initPopup() {
       console.warn('[Popup] No active tab found');
       loadingState.classList.add('hidden');
       showNonBoardState();
-      logPerformance();
+      PerformanceMonitor.end('popup:init', 200);
+      PerformanceMonitor.measureTimeToInteractive();
+      measureMemoryUsage();
       return;
     }
     
     // Step 2: Send message with timeout
     try {
+      // Measure board context detection (Plan 07-02 Task 2)
+      PerformanceMonitor.start('popup:boardContext');
       const response = await getBoardContextWithTimeout(tab.id);
+      PerformanceMonitor.end('popup:boardContext', 50); // Target: 50ms
       
       // Step 3: Validate response structure
       if (!isValidBoardContextResponse(response)) {
         console.warn('[Popup] Invalid response from content script:', response);
         loadingState.classList.add('hidden');
         showNonBoardState();
-        logPerformance();
+        PerformanceMonitor.end('popup:init', 200);
+        PerformanceMonitor.measureTimeToInteractive();
+        measureMemoryUsage();
         return;
       }
       
@@ -1028,7 +1167,9 @@ async function initPopup() {
         console.log('[Popup] Not on a Jira board page');
         cachedBoardContext = null; // Clear cache
         showNonBoardState();
-        logPerformance();
+        PerformanceMonitor.end('popup:init', 200);
+        PerformanceMonitor.measureTimeToInteractive();
+        measureMemoryUsage();
         return;
       }
       
@@ -1037,8 +1178,13 @@ async function initPopup() {
       console.log('[Popup] Board detected:', response.payload.boardId, 'in workspace:', response.payload.workspace);
       console.log('[Popup] Board context cached for save operations');
       
-      // Load filters and show appropriate state (Plan 05-01)
+      // Measure storage read (Plan 07-02 Task 2)
+      PerformanceMonitor.start('popup:storageRead');
       const filters = await StorageService.getFilters(response.payload.boardId);
+      PerformanceMonitor.end('popup:storageRead', 30); // Target: 30ms
+      
+      // Measure render (Plan 07-02 Task 2)
+      PerformanceMonitor.start('popup:render');
       
       if (filters.length > 0) {
         // Filters exist: show filter list
@@ -1048,7 +1194,16 @@ async function initPopup() {
         showEmptyState(response.payload);
       }
       
-      logPerformance();
+      PerformanceMonitor.end('popup:render', 100); // Target: 100ms
+      
+      // Total initialization time
+      PerformanceMonitor.end('popup:init', 200); // Target: 200ms
+      
+      // Measure time to interactive
+      PerformanceMonitor.measureTimeToInteractive();
+      
+      // Measure memory usage
+      measureMemoryUsage();
       
     } catch (messageError) {
       // Content script not responding or timeout
@@ -1061,7 +1216,9 @@ async function initPopup() {
       }
       
       showNonBoardState();
-      logPerformance();
+      PerformanceMonitor.end('popup:init', 200);
+      PerformanceMonitor.measureTimeToInteractive();
+      measureMemoryUsage();
     }
     
   } catch (error) {
@@ -1069,7 +1226,8 @@ async function initPopup() {
     console.error('[Popup] Initialization failed:', error);
     loadingState.classList.add('hidden');
     showNonBoardState();
-    logPerformance();
+    PerformanceMonitor.end('popup:init'); // End even on error
+    measureMemoryUsage();
   }
 }
 
