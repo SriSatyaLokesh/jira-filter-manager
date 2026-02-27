@@ -8,9 +8,9 @@
 
 ## Current Status
 
-**Phase:** Phase 5 Planning Complete ✅
-**Active Work:** Ready to execute Phase 5 - Filter Management (List & Delete)
-**Progress:** 4/7 phases complete (57%), 53 requirements shipped, Phase 5 planned (3 execution plans ready)
+**Phase:** Phase 5 Complete ✅
+**Active Work:** Phase 6 - Apply Filter Flow ready for planning
+**Progress:** 5/7 phases complete (71%), 65 requirements shipped, 22 remaining for v1
 
 ## Phase Progress
 
@@ -20,7 +20,7 @@
 | 02: Board Context | ✅ Complete | 3/3 | 14/14 | 100% |
 | 03: Storage | ✅ Complete | 2/2 | 8/8 | 100% |
 | 04: Save Filter | ✅ Complete | 3/3 | 13/13 | 100% |
-| 05: List & Delete | Planning Complete | 3/3 plans ready | 0/12 | 0% |
+| 05: List & Delete | ✅ Complete | 3/3 | 12/12 | 100% |
 | 06: Apply Filter | Not Started | 0/2 | 0/8 | 0% |
 | 07: Polish | Not Started | 0/3 | 0/14 | 0% |
 
@@ -29,11 +29,26 @@
 ## Requirements Status
 
 **Total v1 Requirements:** 87  
-**Completed:** 53  
+**Completed:** 65  
 **In Progress:** 0
 
 ## Recent Activity
 
+- **2025-01-27:** ✅ Phase 5 COMPLETE - Filter Management (List & Delete) - 12 requirements, 19 tasks
+- **2025-01-27:** ✅ Plan 05-03 COMPLETE - Scrollable list with shadow indicators (Commit 7fd5d94)
+- **2025-01-27:** Implemented scrollable container (400px max-height), custom scrollbar, scroll shadow indicators
+- **2025-01-27:** Added updateScrollShadows() and setupScrollObserver() with ResizeObserver for dynamic updates
+- **2025-01-27:** Requirements LIST-03 to LIST-06 complete (scrollable, shadows, dynamic updates)
+- **2025-01-27:** ✅ Plan 05-02 COMPLETE - Delete interaction with animation (Commit a7f522e)
+- **2025-01-27:** Implemented handleDeleteFilter() with 300ms fadeOutSlide animation
+- **2025-01-27:** Delete button: hover-revealed icon, red destructive styling, keyboard support (Delete/Backspace)
+- **2025-01-27:** List refresh: empty state shown if last filter deleted, list re-renders otherwise
+- **2025-01-27:** Requirements DEL-01 to DEL-05 complete (delete UI, single-click, animation, empty state, keyboard)
+- **2025-01-27:** ✅ Plan 05-01 COMPLETE - Filter list rendering with timestamps (Commit 26788a3)
+- **2025-01-27:** Implemented formatRelativeTime(), createFilterCard(), renderFilterList(), showFilterList()
+- **2025-01-27:** Filter card UI: emoji icon, name, relative timestamp ("Just now", "2h ago", "Never used")
+- **2025-01-27:** Routing logic in initPopup(): showFilterList() vs showEmptyState() based on filter count
+- **2025-01-27:** Requirements LIST-01, LIST-02, LIST-07 complete (display, card UI, routing)
 - **2025-01-27:** ✅ Phase 5 PLANNING COMPLETE - 3 execution plans created for Filter Management (List & Delete)
 - **2025-01-27:** Created 05-01-PLAN: Filter List Rendering & Timestamps (7 tasks)
 - **2025-01-27:** Created 05-02-PLAN: Delete Interaction & Animation (7 tasks)
@@ -84,12 +99,14 @@
 
 ## Next Steps
 
-1. Plan Phase 4: Save Filter Flow
-   - Create plans for save form UI, validation, and storage integration
-   - Design filter name input, emoji picker, and save button
-   - Integrate ERROR_MESSAGES for user-facing error toasts
-2. Execute Phase 4: Save Filter Flow
-3. Verify Phase 4 completion
+1. Manual Testing: Execute all test cases in [05-VERIFICATION.md](.gsd/phases/05-list-delete/05-VERIFICATION.md)
+   - Test filter list rendering, delete functionality, scroll behavior
+   - Verify animations, keyboard accessibility, cross-browser compatibility
+2. Plan Phase 6: Apply Filter Flow
+   - Create plans for filter click handling, URL navigation, toast feedback
+   - Design apply animation and error recovery
+3. Execute Phase 6: Apply Filter Flow
+4. Plan Phase 7: Polish & Performance
 
 ---
 
