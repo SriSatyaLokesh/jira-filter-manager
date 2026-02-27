@@ -167,6 +167,67 @@
  * ============================================================================
  */
 
+/**
+ * User-facing error messages for storage failures.
+ * Used by UI to display errors (Phase 4+).
+ * 
+ * Each error contains:
+ * - title: Short, recognizable error category
+ * - message: Explains what happened and what to do
+ * - icon: Visual indicator for quick identification
+ * 
+ * Design principles:
+ * - Friendly tone (helpful, not alarming)
+ * - Actionable guidance (tell user what to do next)
+ * - Avoid technical jargon
+ * 
+ * Usage example (Phase 4):
+ * ```
+ * try {
+ *   await StorageService.saveFilter(boardId, filter);
+ * } catch (error) {
+ *   showErrorToast(ERROR_MESSAGES.SAVE_FAILED);
+ * }
+ * ```
+ */
+const ERROR_MESSAGES = {
+  STORAGE_UNAVAILABLE: {
+    title: 'Storage Unavailable',
+    message: 'Cannot save filters in private browsing mode. Use a normal browser window.',
+    icon: '🔒'
+  },
+  
+  QUOTA_EXCEEDED: {
+    title: 'Storage Full',
+    message: 'You\'ve reached the storage limit. Delete some old filters to free up space.',
+    icon: '💾'
+  },
+  
+  SAVE_FAILED: {
+    title: 'Save Failed',
+    message: 'Could not save filter. Please try again.',
+    icon: '⚠️'
+  },
+  
+  DELETE_FAILED: {
+    title: 'Delete Failed',
+    message: 'Could not delete filter. Please try again.',
+    icon: '⚠️'
+  },
+  
+  LOAD_FAILED: {
+    title: 'Load Failed',
+    message: 'Could not load filters. Try refreshing the page.',
+    icon: '⚠️'
+  },
+  
+  CORRUPTED_DATA: {
+    title: 'Data Error',
+    message: 'Filter data is corrupted. You may need to reset the extension.',
+    icon: '🔴'
+  }
+};
+
 // Performance measurement (UI-01 target: < 200ms)
 const perfStart = performance.now();
 
