@@ -50,24 +50,24 @@ const LOG_LEVEL = 'debug'; // Change to 'error' for production
 const Logger = {
   debug(message, ...args) {
     if (LOG_LEVEL === 'debug') {
-      console.log(message, ...args);
+      console.log('🔖 [JFM]', message, ...args);
     }
   },
   
   info(message, ...args) {
     if (LOG_LEVEL === 'debug' || LOG_LEVEL === 'info') {
-      console.info(message, ...args);
+      console.info('🔖 [JFM]', message, ...args);
     }
   },
   
   warn(message, ...args) {
     if (LOG_LEVEL !== 'silent') {
-      console.warn(message, ...args);
+      console.warn('🔖 [JFM]', message, ...args);
     }
   },
   
   error(message, ...args) {
-    console.error(message, ...args);
+    console.error('🔖 [JFM]', message, ...args);
   },
 };
 
@@ -2199,5 +2199,5 @@ function setInitialFocus() {
 // Initialize popup when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
   try {
-    console.log('[Popup] DOMContentLoaded - starting initialization');\n    \n    // Verify critical DOM elements exist
-    const requiredElements = [\n      'loading-state', 'non-board-state', 'empty-state', \n      'error-state', 'filter-list', 'filter-list-items',\n      'filter-name-input', 'save-filter-btn', 'emoji-picker'\n    ];\n    \n    const missingElements = requiredElements.filter(id => !document.getElementById(id));\n    \n    if (missingElements.length > 0) {\n      console.error('[Popup] Missing DOM elements:', missingElements);\n      const errorState = document.getElementById('error-state');\n      const errorMessage = document.getElementById('error-message');\n      if (errorState && errorMessage) {\n        errorMessage.textContent = 'Extension UI failed to load. Please reload.';\n        errorState.classList.remove('hidden');\n      }\n      return;\n    }\n    \n    // Setup input validation (Plan 04-03)\n    setupInputValidation();\n    \n    // Setup emoji picker interactions (Plan 04-01)\n    setupEmojiPicker();\n    \n    // Setup save button event listener (Plan 04-02)\n    setupSaveButton();\n    \n    // Setup keyboard shortcuts (Plan 07-01 Task 3)\n    setupKeyboardShortcuts();\n    \n    // Initialize popup (board detection)\n    initPopup();\n  } catch (error) {\n    console.error('[Popup] DOMContentLoaded failed:', error);\n    const errorState = document.getElementById('error-state');\n    const errorMessage = document.getElementById('error-message');\n    if (errorState && errorMessage) {\n      errorMessage.textContent = 'Extension initialization failed. Please reload.';\n      errorState.classList.remove('hidden');\n      document.getElementById('loading-state')?.classList.add('hidden');\n    }\n  }\n});
+    console.log('🔖 [JFM] [Popup] DOMContentLoaded - starting initialization');\n    \n    // Verify critical DOM elements exist
+    const requiredElements = [\n      'loading-state', 'non-board-state', 'empty-state', \n      'error-state', 'filter-list', 'filter-list-items',\n      'filter-name-input', 'save-filter-btn', 'emoji-picker'\n    ];\n    \n    const missingElements = requiredElements.filter(id => !document.getElementById(id));\n    \n    if (missingElements.length > 0) {\n      console.error('🔖 [JFM] [Popup] Missing DOM elements:', missingElements);\n      const errorState = document.getElementById('error-state');\n      const errorMessage = document.getElementById('error-message');\n      if (errorState && errorMessage) {\n        errorMessage.textContent = 'Extension UI failed to load. Please reload.';\n        errorState.classList.remove('hidden');\n      }\n      return;\n    }\n    \n    // Setup input validation (Plan 04-03)\n    setupInputValidation();\n    \n    // Setup emoji picker interactions (Plan 04-01)\n    setupEmojiPicker();\n    \n    // Setup save button event listener (Plan 04-02)\n    setupSaveButton();\n    \n    // Setup keyboard shortcuts (Plan 07-01 Task 3)\n    setupKeyboardShortcuts();\n    \n    // Initialize popup (board detection)\n    initPopup();\n  } catch (error) {\n    console.error('[Popup] DOMContentLoaded failed:', error);\n    const errorState = document.getElementById('error-state');\n    const errorMessage = document.getElementById('error-message');\n    if (errorState && errorMessage) {\n      errorMessage.textContent = 'Extension initialization failed. Please reload.';\n      errorState.classList.remove('hidden');\n      document.getElementById('loading-state')?.classList.add('hidden');\n    }\n  }\n});

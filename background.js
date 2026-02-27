@@ -57,24 +57,24 @@ const LOG_LEVEL = 'debug'; // Change to 'error' for production
 const Logger = {
   debug(message, ...args) {
     if (LOG_LEVEL === 'debug') {
-      console.log(message, ...args);
+      console.log('🔖 [JFM]', message, ...args);
     }
   },
   
   info(message, ...args) {
     if (LOG_LEVEL === 'debug' || LOG_LEVEL === 'info') {
-      console.info(message, ...args);
+      console.info('🔖 [JFM]', message, ...args);
     }
   },
   
   warn(message, ...args) {
     if (LOG_LEVEL !== 'silent') {
-      console.warn(message, ...args);
+      console.warn('🔖 [JFM]', message, ...args);
     }
   },
   
   error(message, ...args) {
-    console.error(message, ...args);
+    console.error('🔖 [JFM]', message, ...args);
   },
 };
 
