@@ -1715,6 +1715,8 @@ async function showFilterList(boardContext) {
  * await applyFilter(filter, '42');
  */
 async function applyFilter(filter, boardId) {
+  const startTime = performance.now();
+  
   try {
     console.log('[Apply] Starting filter application:', {
       filterId: filter.id,
@@ -1744,6 +1746,10 @@ async function applyFilter(filter, boardId) {
     await chrome.tabs.update(tab.id, { url: targetUrl });
 
     console.log('[Apply] Navigation requested successfully');
+
+    // Log performance (PERF-04: target < 100ms)
+    const elapsedMs = performance.now() - startTime;
+    console.log(`[Apply] Performance: ${elapsedMs.toFixed(1)}ms (target: < 100ms)`);
 
     // Update lastUsedAt timestamp (APPLY-04)
     // Fire-and-forget: don't await (navigation already initiated)
