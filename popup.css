@@ -57,6 +57,7 @@
   /* Color Palette - Warm Indigo & Soft Neutrals */
   --bg-primary: #fafbfc;
   --bg-surface: #ffffff;
+  --bg-hover: #f8f9fa;
   --text-primary: #1a2332;
   --text-secondary: #4a5568;
   --text-hint: #718096;
@@ -67,7 +68,23 @@
   --shadow-sm: 0 1px 3px rgba(91, 111, 216, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
   --shadow-md: 0 4px 6px rgba(91, 111, 216, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05);
   
-  /* Typography Scale */
+  /* Spacing System (Plan 07-03 Task 1) - 8px grid */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  
+  /* Typography Scale (Plan 07-03 Task 2) - Modular scale 1.25 ratio */
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.7;
+  
   --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-weight-medium: 500;
@@ -91,6 +108,13 @@
   --focus-danger: #dc2626;
   --focus-ring-alpha: rgba(91, 111, 216, 0.3);
   --focus-danger-alpha: rgba(220, 38, 38, 0.3);
+  
+  /* Additional colors for Task 3 */
+  --color-primary: #5b6fd8;
+  --color-primary-light: #7c8ee3;
+  --color-primary-alpha: rgba(91, 111, 216, 0.1);
+  --color-danger: #dc2626;
+  --error-background: rgba(239, 68, 68, 0.1);
 }
 
 /* Reset & Base Styles */
@@ -205,7 +229,9 @@ body {
 
 /* Board Context Header */
 #board-header {
-  padding: 12px 16px;
+  padding: var(--spacing-md) var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
   border-bottom: 1px solid var(--border-color);
   background: var(--surface-secondary);
   animation: slideDown 0.3s var(--ease-smooth);
@@ -225,15 +251,15 @@ body {
 .board-info {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
   color: var(--text-primary);
-  line-height: 1.4;
+  line-height: var(--line-height-normal);
 }
 
 .board-icon {
-  font-size: 18px;
-  line-height: 1;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
   filter: saturate(0.9);
 }
 
@@ -251,7 +277,7 @@ body {
 
 .board-id {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-wide);
 }
@@ -261,7 +287,8 @@ body {
 /* ============================================== */
 
 .save-form {
-  padding: 16px;
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-surface);
   animation: fadeIn 0.3s var(--ease-smooth);
@@ -272,21 +299,25 @@ body {
 }
 
 .form-row {
-  margin-bottom: 12px;
+  margin-bottom: var(--spacing-sm);
 }
 
 .form-row:last-child {
   margin-bottom: 0;
 }
 
+.form-row + .form-row {
+  margin-top: var(--spacing-sm);
+}
+
 .emoji-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--spacing-md);
 }
 
 .emoji-label {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   color: var(--text-secondary);
   letter-spacing: var(--letter-spacing-wide);
@@ -403,18 +434,18 @@ body {
 
 /* Save Button */
 .form-actions {
-  margin-top: 12px;
+  margin-top: var(--spacing-md);
 }
 
 .btn-primary {
   width: 100%;
   height: 40px;
-  padding: 0 16px;
+  padding: 0 var(--spacing-md);
   border: none;
   border-radius: 6px;
   background: var(--accent-primary);
   color: white;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   font-family: var(--font-body);
   letter-spacing: var(--letter-spacing-normal);
@@ -423,15 +454,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--spacing-xs);
 }
 
+/* Hover: Lighter background, slight lift */
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-light);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
+/* Focus: Outline ring (more prominent than hover) */
+.btn-primary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-primary-alpha);
+}
+
+/* Active: Pressed */
 .btn-primary:active:not(:disabled) {
   transform: translateY(0);
   box-shadow: none;
@@ -474,15 +514,15 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 48px 32px;
+  padding: var(--spacing-xl) var(--spacing-lg);
   min-height: 200px;
 }
 
 /* State Elements */
 .state-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-  line-height: 1;
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--spacing-md);
+  line-height: var(--line-height-tight);
   opacity: 0;
   animation: fadeInScale 0.4s var(--ease-bounce) forwards;
   animation-delay: 0.1s;
@@ -500,23 +540,24 @@ body {
 }
 
 .state-title {
-  font-size: 16px;
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
-  margin-bottom: 8px;
+  margin-bottom: var(--spacing-sm);
   letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-tight);
   opacity: 0;
   animation: fadeInUp 0.4s var(--ease-smooth) forwards;
   animation-delay: 0.15s;
 }
 
 .state-message {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   color: var(--text-secondary);
-  margin-bottom: 16px;
+  margin-bottom: var(--spacing-md);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-normal);
-  line-height: 1.6;
+  line-height: var(--line-height-normal);
   max-width: 240px;
   opacity: 0;
   animation: fadeInUp 0.4s var(--ease-smooth) forwards;
@@ -537,11 +578,11 @@ body {
 .state-hint {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
   background: var(--surface-secondary);
   border-radius: 6px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
   border: 1px solid var(--border-color);
   opacity: 0;
@@ -679,8 +720,8 @@ body {
 .filter-list-items {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 16px;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-md);
   max-height: 400px;
   overflow-y: auto;
   overflow-x: hidden;
@@ -752,21 +793,47 @@ body {
   opacity: 1;
 }
 
+/* ============================================== */
+/* Filter Card Styles with Hover/Focus Hierarchy */
+/* Task 07-03: Focus MORE prominent than hover */
+/* ============================================== */
+
 .filter-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-md);
   background: var(--surface-secondary);
   border: 1px solid var(--border-primary);
   border-radius: 8px;
   cursor: pointer;
-  transition: all var(--duration-fast);
+  transition: all 200ms var(--ease-smooth);
   position: relative;
 }
 
+/* Hover: Subtle lift (less prominent than focus) */
 .filter-card:hover {
   background: var(--surface-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(91, 111, 216, 0.15);
+  border-color: var(--color-primary-light);
+}
+
+/* Focus: Strong outline and shadow (MORE prominent than hover) */
+.filter-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 4px var(--color-primary-alpha),
+              0 4px 12px rgba(91, 111, 216, 0.2);
+  transform: translateY(-1px);
+  z-index: 1;
+}
+
+/* Active: Pressed down */
+.filter-card:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(91, 111, 216, 0.2);
+}
   border-color: var(--accent-primary);
   transform: translateX(2px);
 }
@@ -776,8 +843,8 @@ body {
 }
 
 .filter-icon {
-  font-size: 24px;
-  line-height: 1;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
   flex-shrink: 0;
   width: 32px;
   height: 32px;
@@ -791,27 +858,29 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--spacing-xs);
 }
 
 .filter-name {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
   color: var(--text-primary);
+  line-height: var(--line-height-normal);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .filter-timestamp {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-normal);
 }
 
 .filter-actions {
   display: flex;
-  gap: 4px;
+  gap: var(--spacing-xs);
   opacity: 0;
   transition: opacity var(--duration-fast);
 }
@@ -830,17 +899,50 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: var(--font-size-lg);
   padding: 0;
   transition: all var(--duration-fast);
   flex-shrink: 0;
 }
 
+/* Hover: Background tint */
 .filter-delete:hover {
   background: var(--error-background, rgba(239, 68, 68, 0.1));
   transform: scale(1.1);
 }
 
+/* Focus: Danger outline (more prominent than hover) */
+.filter-delete:focus-visible {
+  outline: 3px solid var(--focus-danger);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-danger-alpha);
+  z-index: 2;
+}
+
+/* Active: Pressed */
+.filter-delete:active {
+  transform: scale(0.95);
+}
+  padding: 0;
+  transition: all var(--duration-fast);
+  flex-shrink: 0;
+}
+
+/* Hover: Background tint */
+.filter-delete:hover {
+  background: var(--error-background, rgba(239, 68, 68, 0.1));
+  transform: scale(1.1);
+}
+
+/* Focus: Danger outline (more prominent than hover) */
+.filter-delete:focus-visible {
+  outline: 3px solid var(--focus-danger);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-danger-alpha);
+  z-index: 2;
+}
+
+/* Active: Pressed */
 .filter-delete:active {
   transform: scale(0.95);
 }
@@ -1032,6 +1134,62 @@ a:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ============================================== */
+/* Error State UI (Plan 07-03 Task 7) */
+/* ============================================== */
+
+.error-state {
+  text-align: center;
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+.error-icon {
+  font-size: 48px;
+  margin-bottom: var(--spacing-md);
+  line-height: var(--line-height-tight);
+}
+
+.error-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-danger);
+  margin-bottom: var(--spacing-sm);
+  line-height: var(--line-height-tight);
+}
+
+.error-description {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: var(--line-height-relaxed);
+  margin-bottom: var(--spacing-lg);
+  max-width: 260px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.btn-secondary {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: all var(--duration-fast);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-hover);
+  border-color: var(--color-primary);
+}
+
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-primary-alpha);
 }
 
 /* ============================================== */
