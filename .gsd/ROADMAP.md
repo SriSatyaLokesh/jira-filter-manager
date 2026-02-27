@@ -171,10 +171,20 @@ Delivers a production-grade Chrome Extension for saving and restoring Jira board
 - [ ] Delete icon appears on hover, removes filter on click
 - [ ] List scrolls when more than 10 filters
 
-**Estimated Plans:** 3
-- 05-01-PLAN: Filter List Rendering
-- 05-02-PLAN: Empty States & Messaging
-- 05-03-PLAN: Delete Interaction & Animation
+**Status:** Planning Complete (2025-01-27)
+
+**Estimated Plans:** 3  
+**Actual Plans:** 3 (05-01, 05-02, 05-03)
+- 05-01-PLAN: Filter List Rendering & Timestamps (7 tasks)
+- 05-02-PLAN: Delete Interaction & Animation (7 tasks)
+- 05-03-PLAN: Scrollable List & Polish (5 tasks)
+
+**Key Features:**
+- Card-based UI with emoji, name, relative timestamp
+- Hover-revealed delete icon with smooth animation
+- Scrollable container (400px max) with shadow indicators
+- ResizeObserver for dynamic scroll updates
+- Keyboard accessible delete (Delete/Backspace keys)
 
 ---
 
