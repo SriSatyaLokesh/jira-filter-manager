@@ -50,10 +50,9 @@ Tired of setting up the same Jira filters every time you switch boards?
 5. 📦 Click "Load unpacked" and select the extracted folder
 6. 🎉 Visit any Jira board and click the extension icon to start!
 
-## Usage 🚀
+---
 
-### Save a Filter
-1. How to Use
+## How to Use
 
 ### 💾 Saving a Filter
 
@@ -85,7 +84,20 @@ The popup closes automatically, and you're back to work in under 2 seconds.
 3. 🗑️ Click the trash icon
 4. ✅ Filter deleted permanently
 
----What Works
+---
+
+### ⌨️ Keyboard Shortcuts (Power Users)
+
+| Key | Action |
+|-----|--------|
+| `Tab` | Move between filters |
+| `Enter` | Apply the selected filter |
+| `Escape` | Close the popup |
+| `Delete` | Remove the selected filter |
+
+---
+
+## What Works
 
 ### ✅ Filters You Can Save
 - 🏃 Sprint selections
@@ -106,7 +118,11 @@ The popup closes automatically, and you're back to work in under 2 seconds.
 - ✅ Microsoft Edge
 - ✅ Brave Browser
 - ✅ Opera Browser
-- ❌Your Privacy Matters 🔒
+- ❌ Firefox (*not yet supported*)
+
+---
+
+## Your Privacy Matters 🔒
 
 **We take your privacy seriously. Here's our promise:**
 
@@ -129,70 +145,11 @@ When you install, Chrome will ask for these permissions:
 | 📦 **Storage** | To save your filters on your computer |
 | 🌐 **Access to Jira sites** | To read the Jira board URL and apply your saved filters |
 
-**That's it.** We don't ask for access to your browsing history, your cookies, or anything else.ira Cloud pages only |
+**That's it.** We don't ask for access to your browsing history, your cookies, or anything else.
 
-**We do NOT request:** `cookies`, `history`, `webRequest`, `tabs` (global), or `<all_urls>`
+---
 
-## Browser Compatibility
-
-| Browser | Status | Tested Version |
-|---------|--------|----------------|
-| Chrome | ✅ Fully Supported | 88+ |
-| Edge | ✅ Fully Supported | Chromium-based |
-| Brave | ✅ Fully Supported | Latest |
-| Opera | ✅ Fully Supported | Chromium-based |
-| Firefox | ❌ Not supported | MV3 differences |
-
-## Development 🛠️
-
-### Project Structure
-```
-jira-filter-manager/
----nsure you're on a Jira board page (not backlog/roadmap)
-- Check URL contains `/boards/{id}` or `?rapidView={id}`
-- Extension only works on `*.atlassian.net` domains
-
-### Filters not saving
-- Check storage quota: Open popup, check console for warnings
-- Reached 95% limit? Delete old filters to free space
-- Try refresh: Close popup, reload Jira page, retry
-
-### Filter doesn't apply correctly
-- Jira may have changed URL structure (rare)
-- Saved filter might be from different Jira workspace
-- Check console for navigation errors (F12 → Console)
-
-### Popup doesn't open
-- Reload extension: chrome://extensions/ → Click refresh icon
-- Check service worker: Click "service worker" link for logs
-- Clear cache: Right-click reload button → "Empty Cache and Hard Reload"
-
-## Roadmap 🗺️
-
-### v1.0 MVP ✅ (You are here)
-- [x] Save/apply/delete filters
-- [x] Board context detection
-- [x] Keyboard accessibility
-- [x] Performance optimization (< 200ms load)
-- [x] Storage quota monitoring
-
-### v1.1 (Planned)
-- [ ] Drag-to-reorder filters
-- [ ] Filter groups/folders
-- [ ] Export/import filters
-- [ ] Recently used sorting
-- [ ] Dark mode support
-
-### v1.2 (Future)
-- [ ] Multi-board filter application
-- [ ] Filter sharing (via URL)
-- [ ] Custom keyboard shortcuts
-- [ ] Firefox support (MV3 compatibility)
-
-## Contributing 🤝
-
-Contributions welcome! Please:
-1. Fork the reposi
+## Troubleshooting
 
 ### 🤔 The extension icon isn't showing up
 - Make sure you're on a Jira **board** page (not the backlog or roadmap)
@@ -210,10 +167,9 @@ Contributions welcome! Please:
 ### 🤔 Still having issues?
 [Open an issue on GitHub](https://github.com/SriSatyaLokesh/jira-filter-manager/issues) and we'll help you out!
 
-*Jira® is a registered trademark of Atlassian. This extension is not affiliated with or endorsed by Atlassian.*
+---
 
-BoardDock is a **Manifest v3 Chrome Extension** with a client-side-only architecture:
-What's Coming Next
+## What's Coming Next
 
 We're constantly improving! Here's what's on the roadmap:
 
@@ -229,12 +185,8 @@ We're constantly improving! Here's what's on the roadmap:
 - ⌨️ Custom keyboard shortcuts
 - 🎯 Apply filters across multiple boards
 
-Have an idea? [Suggest a feature!](https://github.com/SriSatyaLokesh/jira-filter-manager/issues
+Have an idea? [Suggest a feature!](https://github.com/SriSatyaLokesh/jira-filter-manager/issues)
 
-### Components
-
-- **`manifest.json`** — Extension configuration (Manifest v3)
-- **`background.js`** — Lightweight service worker for message passing
 ---
 
 ## Help & Support
@@ -252,16 +204,15 @@ Have an idea? [Suggest a feature!](https://github.com/SriSatyaLokesh/jira-filter
 ## License
 
 This project is open source under the [MIT License](LICENSE). Free to use, modify, and share!
-## 🛠️ Development
 
-### Tech Stack
+---
 
-- **Language**: Vanilla JavaScript (ES6+)
-- **Styling**: Vanilla CSS
 <div align="center">
 
 **Made with ❤️ for Jira users who are tired of filter fatigue**
 
 *Jira® is a registered trademark of Atlassian. This extension is not affiliated with or endorsed by Atlassian.*
 
-⭐ **Like this extension?** Star us on [GitHub](https://github.com/SriSatyaLokesh/jira-filter-manager)!
+⭐ **Like this extension?** [Star us on GitHub!](https://github.com/SriSatyaLokesh/jira-filter-manager)
+
+</div>
